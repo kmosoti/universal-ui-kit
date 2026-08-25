@@ -1,0 +1,243 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --surface-0: #070b14;
+      --surface-1: rgba(15,23,42,0.78);
+      --line: rgba(166,214,255,0.18);
+      --text: #edf5ff;
+      --muted: #98a9bf;
+      --accent: #8be9fd;
+      --accent-2: #b6a5ff;
+      --radius-panel: 22px;
+      --motion-fast: 160ms;
+      --shadow: 0 24px 80px rgba(0,0,0,0.34);
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; width: 1180px; height: 1080px; overflow: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--text);
+      background:
+        radial-gradient(circle at 88% 6%, rgba(144,247,190,0.1), transparent 30rem),
+        radial-gradient(circle at 8% 90%, rgba(71,108,255,0.18), transparent 34rem),
+        var(--surface-0);
+    }
+    a { color: var(--accent); } a:hover { color: var(--accent-2); }
+    button { font: inherit; color: inherit; }
+    .page { padding: 30px 32px; display: grid; grid-template-rows: auto auto minmax(0,1fr); gap: 18px; height: 1080px; }
+    .eyebrow { margin: 0 0 8px; color: #90f7be; font-size: 10.5px; font-weight: 700; letter-spacing: 0.17em; text-transform: uppercase; }
+    h1 { margin: 0 0 8px; font-size: 40px; line-height: 0.97; letter-spacing: -0.048em; }
+    .lede { margin: 0; max-width: 68ch; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+
+    .filters { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .f {
+      font-family: var(--mono); font-size: 11px; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.045); color: var(--muted);
+      transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease,
+                  border-color var(--motion-fast) ease, transform var(--motion-fast) ease;
+    }
+    .f:hover { color: var(--text); border-color: rgba(139,233,253,0.5); transform: translateY(-1px); }
+    .f:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(139,233,253,0.42); }
+    .f[aria-pressed="true"] { background: var(--accent); color: var(--surface-0); border-color: var(--accent); font-weight: 600; }
+    .count { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); grid-auto-rows: min-content; gap: 14px; overflow: auto; min-height: 0; padding-right: 4px; align-content: start; }
+    .grid::-webkit-scrollbar { width: 6px; }
+    .grid::-webkit-scrollbar-thumb { background: rgba(139,233,253,0.2); border-radius: 99px; }
+
+    .card {
+      border: 1px solid var(--line); border-radius: 18px; padding: 15px 16px; text-align: left; cursor: pointer;
+      background: linear-gradient(145deg, var(--surface-1), rgba(8,13,25,0.82));
+      display: grid; gap: 9px; align-content: start;
+      transition: transform var(--motion-fast) cubic-bezier(0.22,1,0.36,1), border-color var(--motion-fast) ease, box-shadow 260ms ease;
+      animation: cardin 320ms cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes cardin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .card:hover { transform: translateY(-4px); border-color: rgba(139,233,253,0.45); box-shadow: 0 18px 44px rgba(0,0,0,0.42); }
+    .card:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(139,233,253,0.42); }
+    .card[hidden] { display: none; }
+    .card[aria-expanded="true"] { border-color: var(--accent); }
+
+    .fig { height: 74px; border-radius: 11px; position: relative; overflow: hidden; border: 1px solid rgba(139,233,253,0.12);
+      background: linear-gradient(rgba(139,233,253,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(139,233,253,0.05) 1px, transparent 1px), rgba(1,6,15,0.6);
+      background-size: 18px 18px; }
+    .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .kind { display: flex; align-items: center; gap: 6px; }
+    .kdot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+    .kname { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; }
+    h3 { margin: 0; font-size: 14px; line-height: 1.3; letter-spacing: -0.015em; }
+    .card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .bound { display: none; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.07); gap: 7px; }
+    .card[aria-expanded="true"] .bound { display: grid; animation: cardin 240ms cubic-bezier(0.22,1,0.36,1) both; }
+    .brow { display: grid; gap: 3px; }
+    .blabel { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .bval { font-size: 11.5px; line-height: 1.45; }
+    .miss { color: #ffb86c; }
+  </style>
+</helmet>
+
+<div class="page">
+  <div>
+    <p class="eyebrow">Project portfolio</p>
+    <h1>Ten mechanisms, each bound by a rule.</h1>
+    <p class="lede">Every card is a real mechanism from the BlueSphere graph, shown with the hypothesis it implements and the invariant that bounds it. Filter by whether a mechanism is anchored to a hypothesis, held by an invariant, or currently unattached — the gaps are the interesting part.</p>
+  </div>
+
+  <div class="filters" id="filters">
+    <button class="f" type="button" data-f="all" aria-pressed="true">all</button>
+    <button class="f" type="button" data-f="hyp" aria-pressed="false">implements a hypothesis</button>
+    <button class="f" type="button" data-f="inv" aria-pressed="false">bound by an invariant</button>
+    <button class="f" type="button" data-f="loose" aria-pressed="false">unattached</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() { this.boot(); }
+
+  boot() {
+    const grid = document.getElementById('grid');
+    if (!grid) { requestAnimationFrame(() => this.boot()); return; }
+
+    const P = [
+      { id: 'ConstraintRegionEngine', name: 'Constraint-region engine',
+        blurb: 'Represents a problem as a region of admissible states and contracts it as constraints arrive, instead of enumerating candidates one at a time.',
+        hyp: 'H001 — constraint contraction as a reasoning primitive', hypStatus: 'hypothesis',
+        inv: 'Empty intersection means contradiction, not certainty', exp: 'EXP001 — contraction vs serial search', fig: 'contract' },
+      { id: 'ClosureEngine', name: 'Closure engine',
+        blurb: 'Decides when accumulated structured constraints are sufficient to close a question, rather than waiting for complete information.',
+        hyp: 'H002 — closure from sufficient structured constraints', hypStatus: 'hypothesis',
+        inv: 'Verifier / falsification boundary', exp: 'EXP002 — closure under structured missingness', fig: 'close' },
+      { id: 'MetaASV', name: 'Meta-ASV typed handle',
+        blurb: 'A typed handle over a subgraph or program, so an abstraction can be manipulated as one object without losing what it stands for.',
+        hyp: 'H003 — recursive structured abstraction improves transfer', hypStatus: 'hypothesis',
+        inv: 'Typed relations own semantic roles · Abstractions retain provenance and an expansion path', exp: 'EXP003 — recursive abstraction transfer', fig: 'nest' },
+      { id: 'StructuralAlignmentEngine', name: 'Structural alignment engine',
+        blurb: 'Aligns partial relational structure across domains, on the premise that analogy preserves structure rather than surface features.',
+        hyp: 'H003 — recursive structured abstraction improves transfer', hypStatus: 'hypothesis',
+        inv: 'Transferred analogies require target-domain verification', exp: 'EXP003 — recursive abstraction transfer', fig: 'align' },
+      { id: 'ForkableSandbox', name: 'Forkable counterfactual sandbox',
+        blurb: 'Separates simulate, revise and commit so a line of reasoning can be explored and abandoned without touching the world.',
+        hyp: 'H004 — explicit simulate/revise/commit separation', hypStatus: 'hypothesis',
+        inv: 'Counterfactual execution has no external side effects', exp: 'EXP004 — sandbox side-effect reliability', fig: 'fork' },
+      { id: 'EntropyMetricLayer', name: 'Entropy metric layer',
+        blurb: 'Tracks uncertainty reduction as a progress signal — the one mechanism whose own hypothesis is still marked unresolved.',
+        hyp: 'H005 — entropy-like measures track cognitive progress', hypStatus: 'unresolved',
+        inv: 'Progress signals are tested for proxy gaming and premature collapse', exp: 'EXP005 — entropy progress signal audit', fig: 'entropy' },
+      { id: 'WorldModel', name: 'Probabilistic world model',
+        blurb: 'The generative substrate the rest of the programme reasons over. Bound by an invariant but not yet tied to a named hypothesis.',
+        hyp: null, hypStatus: null,
+        inv: 'Probability owns uncertainty', exp: null, fig: 'cloud' },
+      { id: 'VerifierBoundary', name: 'Verifier / falsification boundary',
+        blurb: 'The line past which a claim must be checked rather than assumed. Constrained by the closure engine rather than constraining on its own.',
+        hyp: null, hypStatus: null,
+        inv: null, exp: null, fig: 'gate' },
+      { id: 'CGAModule', name: 'Conformal geometric algebra module',
+        blurb: 'Genuine spatial geometry where the problem is genuinely spatial — deliberately fenced so it does not become a general-purpose hammer.',
+        hyp: null, hypStatus: null,
+        inv: 'CGA is used only for genuinely geometric structure', exp: null, fig: 'geo' },
+      { id: 'LanguageCodec', name: 'Compositional ASV language codec',
+        blurb: 'Encodes and decodes composed abstractions to language. Carries no relations at all in the current export — the one genuinely loose end.',
+        hyp: null, hypStatus: null,
+        inv: null, exp: null, fig: 'codec' }
+    ];
+
+    const FIGS = {
+      contract: '<circle cx="50%" cy="50%" r="26" fill="none" stroke="rgba(139,233,253,0.5)"/><circle cx="50%" cy="50%" r="16" fill="none" stroke="rgba(139,233,253,0.7)"/><circle cx="50%" cy="50%" r="7" fill="#8be9fd" opacity="0.85"/>',
+      close: '<path d="M30 46 L58 46" stroke="rgba(144,247,190,0.7)" stroke-width="1.5"/><circle cx="30" cy="46" r="4" fill="#90f7be"/><circle cx="58" cy="46" r="4" fill="#90f7be"/><path d="M44 22 L44 40" stroke="rgba(144,247,190,0.35)" stroke-dasharray="2 3"/>',
+      nest: '<rect x="26" y="18" width="52" height="38" rx="7" fill="none" stroke="rgba(182,165,255,0.45)"/><rect x="36" y="26" width="32" height="22" rx="5" fill="none" stroke="rgba(182,165,255,0.7)"/><rect x="45" y="33" width="14" height="8" rx="3" fill="#b6a5ff" opacity="0.8"/>',
+      align: '<path d="M24 24 L60 44 M24 44 L60 24" stroke="rgba(182,165,255,0.5)"/><circle cx="24" cy="24" r="4" fill="#b6a5ff"/><circle cx="24" cy="44" r="4" fill="#b6a5ff"/><circle cx="60" cy="24" r="4" fill="#8be9fd"/><circle cx="60" cy="44" r="4" fill="#8be9fd"/>',
+      fork: '<path d="M28 37 L46 37 M46 37 L64 22 M46 37 L64 52" stroke="rgba(139,233,253,0.6)" stroke-width="1.5" fill="none"/><circle cx="28" cy="37" r="4" fill="#8be9fd"/><circle cx="64" cy="22" r="4" fill="#8be9fd" opacity="0.55"/><circle cx="64" cy="52" r="4" fill="#8be9fd" opacity="0.55"/>',
+      entropy: '<path d="M22 52 L32 44 L42 47 L52 32 L62 36 L72 20" fill="none" stroke="#ffb86c" stroke-width="1.6" stroke-linecap="round"/><path d="M22 56 L72 56" stroke="rgba(255,255,255,0.12)"/>',
+      cloud: '<ellipse cx="47" cy="38" rx="26" ry="15" fill="none" stroke="rgba(144,247,190,0.4)"/><circle cx="38" cy="36" r="2.5" fill="#90f7be"/><circle cx="52" cy="41" r="2.5" fill="#90f7be"/><circle cx="47" cy="31" r="2.5" fill="#90f7be" opacity="0.6"/>',
+      gate: '<path d="M34 20 L34 56 M60 20 L60 56" stroke="rgba(255,121,198,0.6)" stroke-width="1.6"/><path d="M34 38 L60 38" stroke="rgba(255,121,198,0.35)" stroke-dasharray="3 3"/>',
+      geo: '<path d="M47 20 L68 50 L26 50 Z" fill="none" stroke="rgba(144,247,190,0.55)"/><circle cx="47" cy="20" r="3" fill="#90f7be"/><circle cx="68" cy="50" r="3" fill="#90f7be"/><circle cx="26" cy="50" r="3" fill="#90f7be"/>',
+      codec: '<rect x="28" y="30" width="14" height="14" rx="3" fill="none" stroke="rgba(255,184,108,0.6)"/><rect x="52" y="30" width="14" height="14" rx="3" fill="none" stroke="rgba(255,184,108,0.6)"/><path d="M42 37 L52 37" stroke="rgba(255,184,108,0.4)" stroke-dasharray="2 2"/>'
+    };
+
+    function el(t, c, x) { const e = document.createElement(t); if (c) { e.className = c; } if (x != null) { e.textContent = x; } return e; }
+
+    const cards = [];
+    P.forEach(function (p, i) {
+      const c = el('button', 'card');
+      c.type = 'button';
+      c.setAttribute('aria-expanded', 'false');
+      c.style.animationDelay = (i * 45) + 'ms';
+
+      const fig = el('span', 'fig');
+      fig.innerHTML = '<svg viewBox="0 0 94 74" preserveAspectRatio="xMidYMid meet">' + FIGS[p.fig] + '</svg>';
+      c.appendChild(fig);
+
+      const k = el('span', 'kind');
+      const d = el('span', 'kdot');
+      d.style.background = p.hyp ? '#90f7be' : '#98a9bf';
+      const kn = el('span', 'kname', 'mechanism');
+      kn.style.color = p.hyp ? '#90f7be' : '#98a9bf';
+      k.appendChild(d); k.appendChild(kn);
+      c.appendChild(k);
+
+      c.appendChild(el('h3', null, p.name));
+      c.appendChild(el('p', null, p.blurb));
+
+      const b = el('span', 'bound');
+      [['implements', p.hyp], ['constrained by', p.inv], ['tested by', p.exp]].forEach(function (row) {
+        const r = el('span', 'brow');
+        r.appendChild(el('span', 'blabel', row[0]));
+        const v = el('span', 'bval' + (row[1] ? '' : ' miss'), row[1] || 'nothing in this export');
+        r.appendChild(v);
+        b.appendChild(r);
+      });
+      c.appendChild(b);
+
+      c.addEventListener('click', function () {
+        const open = c.getAttribute('aria-expanded') === 'true';
+        c.setAttribute('aria-expanded', String(!open));
+      });
+
+      grid.appendChild(c);
+      cards.push({ el: c, p: p });
+    });
+
+    const countEl = document.getElementById('count');
+    function apply(f) {
+      let n = 0;
+      cards.forEach(function (o) {
+        const p = o.p;
+        const ok = f === 'all' ? true
+          : f === 'hyp' ? !!p.hyp
+          : f === 'inv' ? !!p.inv
+          : !p.hyp && !p.inv;
+        o.el.hidden = !ok;
+        if (ok) { n += 1; }
+      });
+      countEl.textContent = n + ' of ' + cards.length + ' mechanisms';
+    }
+
+    const fbtns = Array.prototype.slice.call(document.querySelectorAll('.f'));
+    fbtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        fbtns.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+        apply(b.getAttribute('data-f'));
+      });
+    });
+    apply('all');
+  }
+
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

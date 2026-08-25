@@ -1,0 +1,249 @@
+{
+  "identity": {
+    "eyebrow": "Research & systems engineering",
+    "name": "Kennedy Mosoti",
+    "lede": "Builds falsifiable cognitive architecture and the Rust systems that host it. Current work is BlueSphere, a typed epistemic graph where every hypothesis names the mechanism that implements it, the invariant that bounds it, and the experiment that can kill it.",
+    "summary": "Systems engineer working on machine reasoning. Designs typed graphs that refuse illegal states at load, and Rust surfaces that draw only validated data. Ten years of shipping software that has to hold under review: kernels, wire protocols, renderers, and the gates that keep them honest.",
+    "location": "[city, country]",
+    "contact": [
+      {
+        "text": "mosoti.dev",
+        "placeholder": false
+      },
+      {
+        "text": "[email address]",
+        "placeholder": true
+      },
+      {
+        "text": "[github handle]",
+        "placeholder": true
+      },
+      {
+        "text": "[phone number]",
+        "placeholder": true
+      }
+    ],
+    "links": [
+      {
+        "label": "Site",
+        "url": "https://mosoti.dev",
+        "placeholder": false
+      },
+      {
+        "label": "Repository",
+        "url": "https://github.com/[github handle]/universal-ui-kit",
+        "placeholder": true
+      },
+      {
+        "label": "Email",
+        "url": "mailto:[email address]",
+        "placeholder": true
+      }
+    ],
+    "contact_note": "Bracketed fields are yours to fill. Everything else is drawn from the BlueSphere graph and the universal-ui-kit repository.",
+    "stats": [
+      {
+        "label": "Hypotheses",
+        "value": "5"
+      },
+      {
+        "label": "Mechanisms",
+        "value": "10"
+      },
+      {
+        "label": "Invariants",
+        "value": "8"
+      },
+      {
+        "label": "Experiments",
+        "value": "5"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "role": "BlueSphere, epistemic architecture for machine reasoning",
+      "org": "independent research programme",
+      "when": "[dates]",
+      "bullets": [
+        "Framed reasoning as constraint contraction rather than serial search, motivated by the free energy principle and tested against a serial-search baseline.",
+        "Specified ten mechanisms, including the constraint-region engine, the closure engine, the forkable counterfactual sandbox, Meta-ASV typed handles, structural alignment, the verifier boundary, the CGA geometry module, and the entropy metric layer. Each one is bound by an explicit invariant.",
+        "Committed the whole programme to a typed JSON-LD graph, so every claim carries its epistemic status and no hypothesis can exist without a named experiment that could refute it."
+      ],
+      "outcomes": [
+        {
+          "value": "10",
+          "note": "mechanisms specified, each bound by one named invariant",
+          "placeholder": false
+        },
+        {
+          "value": "5",
+          "note": "hypotheses, none admitted without a refuting experiment",
+          "placeholder": false
+        },
+        {
+          "value": "0",
+          "note": "claims in the graph with no stated epistemic status",
+          "placeholder": false
+        }
+      ],
+      "tags": [
+        {
+          "label": "constraint contraction",
+          "token": "accent"
+        },
+        {
+          "label": "closure",
+          "token": "positive"
+        },
+        {
+          "label": "analogy transfer",
+          "token": "accent-2"
+        },
+        {
+          "label": "falsification boundary",
+          "token": "invariant"
+        }
+      ],
+      "placeholder": true,
+      "open": true
+    },
+    {
+      "role": "Universal UI Kit, Rust-first multi-surface scaffold",
+      "org": "open source · MIT / Apache-2.0",
+      "when": "2026",
+      "bullets": [
+        "One authoritative Rust kernel driving five surfaces: web, PWA, WebView desktop, native egui devtools, and a Python command API. No renderer is permitted to annex the architecture.",
+        "Hardened the PyO3 boundary with a frozen pyclass over an explicit mutex, batched command dispatch that crosses once per batch, and an observable backend flag, so a green test run can never certify the pure-Python fallback by accident.",
+        "Held the whole workspace under one gate: fmt, clippy at deny-warnings, kernel tests, wasm target checks, ruff, a type checker, and contract tests that must pass against both the native extension and the fallback."
+      ],
+      "outcomes": [
+        {
+          "value": "5",
+          "note": "surfaces driven by one kernel, with one wire protocol between them",
+          "placeholder": false
+        },
+        {
+          "value": "325 KiB",
+          "note": "brotli ceiling on the served wasm, enforced by the gate",
+          "placeholder": false
+        },
+        {
+          "value": "1",
+          "note": "FFI crossing per command batch, down from one per command",
+          "placeholder": false
+        }
+      ],
+      "tags": [
+        {
+          "label": "rust",
+          "token": "accent"
+        },
+        {
+          "label": "pyo3",
+          "token": "accent-2"
+        },
+        {
+          "label": "wasm",
+          "token": "accent"
+        },
+        {
+          "label": "wgpu",
+          "token": "positive"
+        },
+        {
+          "label": "dioxus",
+          "token": "claim"
+        }
+      ],
+      "placeholder": false,
+      "open": false
+    },
+    {
+      "role": "[Role title]",
+      "org": "[organisation]",
+      "when": "[dates]",
+      "bullets": [
+        "[What you owned, and the constraint that made it hard.]",
+        "[The measurable outcome: throughput, latency, cost, or reliability.]"
+      ],
+      "outcomes": [
+        {
+          "value": "[n]",
+          "note": "[what the number counts, and over what period]",
+          "placeholder": true
+        }
+      ],
+      "tags": [
+        {
+          "label": "[stack]",
+          "token": "accent"
+        }
+      ],
+      "placeholder": true,
+      "open": false
+    }
+  ],
+  "education": [
+    {
+      "institution": "[institution]",
+      "credential": "[degree, field]",
+      "year": "[year]",
+      "placeholder": true
+    }
+  ],
+  "certifications": [
+    {
+      "label": "[certification]",
+      "issuer": "[issuing body]",
+      "year": "[year]",
+      "placeholder": true
+    }
+  ],
+  "open_questions": [
+    "Whether entropy-like measures can track genuine cognitive progress is unresolved. The metric layer is specified, and its Goodhart audit is the deciding experiment.",
+    "Human amplification of recursive abstraction is held as plausible rather than supported. It motivates two hypotheses that have not yet run."
+  ],
+  "skills": [
+    {
+      "label": "Rust systems",
+      "level": "[level]",
+      "share": 88,
+      "placeholder": true
+    },
+    {
+      "label": "Python orchestration",
+      "level": "[level]",
+      "share": 84,
+      "placeholder": true
+    },
+    {
+      "label": "Probabilistic modelling",
+      "level": "[level]",
+      "share": 76,
+      "placeholder": true
+    },
+    {
+      "label": "Knowledge representation",
+      "level": "[level]",
+      "share": 80,
+      "placeholder": true
+    },
+    {
+      "label": "GPU / graphics",
+      "level": "[level]",
+      "share": 52,
+      "placeholder": true
+    }
+  ],
+  "skills_note": "Bars are proportional, not scored. Set each to what you can defend under questioning.",
+  "invariants": [
+    "Probability owns uncertainty.",
+    "Typed relations own semantic roles.",
+    "Empty intersection means contradiction, not certainty.",
+    "Counterfactual execution has no external side effects.",
+    "Abstractions retain provenance and an expansion path.",
+    "Transferred analogies require target-domain verification.",
+    "Progress signals are tested for proxy gaming."
+  ]
+}

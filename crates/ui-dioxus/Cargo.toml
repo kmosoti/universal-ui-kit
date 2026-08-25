@@ -1,0 +1,16 @@
+[package]
+name = "ui-dioxus"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+dioxus = { workspace = true, features = ["minimal"] }
+ui-kernel.workspace = true
+ui-protocol.workspace = true
+ui-theme.workspace = true
+# The orchestration fixture is read with `ui_protocol::json`, the workspace's
+# one JSON reader. `serde` and `serde_json` were here for that one loader.
+wasm-bindgen.workspace = true
+web-sys.workspace = true

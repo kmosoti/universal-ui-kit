@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      rust-ui:
+        patterns: ["dioxus*", "egui*", "eframe", "wgpu"]
+      rust-python:
+        patterns: ["pyo3*"]
+      rust-web:
+        patterns: ["wasm-bindgen*", "web-sys", "js-sys"]
+
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

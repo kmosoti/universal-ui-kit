@@ -1,0 +1,26 @@
+[package]
+name = "universal-ui-gallery"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+console_error_panic_hook.workspace = true
+dioxus = { workspace = true, features = ["document", "minimal", "web"] }
+ui-dioxus.workspace = true
+# The resume and portfolio document routes load their fixtures through
+# ui-protocol's typed loaders, so every build needs it - not just `scenes`.
+# (`cargo check -p universal-ui-gallery --no-default-features` in check.sh
+# keeps the document-only build honest.)
+ui-protocol.workspace = true
+ui-theme.workspace = true
+web-sys.workspace = true
+
+[features]
+# Both scene composites (node plane, observatory) have landed, so `scenes`
+# is on by default. It remains a feature so a document-only build is still
+# one flag away: `--no-default-features`.
+default = ["scenes"]
+scenes = []

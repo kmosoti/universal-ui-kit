@@ -1,0 +1,12 @@
+# Canonical generated roots
+/.build/
+/.agents/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Windows alternate data streams
+*:Zone.Identifier

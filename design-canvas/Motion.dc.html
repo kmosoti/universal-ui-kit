@@ -1,0 +1,325 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --surface-0: #070b14;
+      --surface-1: rgba(15,23,42,0.78);
+      --line: rgba(166,214,255,0.18);
+      --text: #edf5ff;
+      --muted: #98a9bf;
+      --accent: #8be9fd;
+      --accent-2: #b6a5ff;
+      --radius-panel: 22px;
+      --motion-fast: 160ms;
+      --shadow: 0 24px 80px rgba(0,0,0,0.34);
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; width: 1180px; height: 980px; overflow: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--text);
+      background:
+        radial-gradient(circle at 90% 8%, rgba(182,165,255,0.16), transparent 30rem),
+        radial-gradient(circle at 6% 92%, rgba(0,229,255,0.1), transparent 32rem),
+        var(--surface-0);
+    }
+    a { color: var(--accent); } a:hover { color: var(--accent-2); }
+    button { font: inherit; color: inherit; }
+    .page { padding: 28px 30px; display: grid; grid-template-rows: auto minmax(0,1fr); gap: 20px; height: 980px; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent-2); font-size: 10.5px; font-weight: 700; letter-spacing: 0.17em; text-transform: uppercase; }
+    h1 { margin: 0 0 8px; font-size: 38px; line-height: 0.98; letter-spacing: -0.045em; }
+    .lede { margin: 0; max-width: 66ch; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+    .body { display: grid; grid-template-columns: minmax(0,1fr) 350px; gap: 20px; min-height: 0; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); grid-auto-rows: 1fr; gap: 12px; min-height: 0; }
+
+    .tile {
+      border: 1px solid rgba(255,255,255,0.09); border-radius: 15px; cursor: pointer; padding: 0;
+      background: rgba(255,255,255,0.026); overflow: hidden; text-align: left;
+      display: grid; grid-template-rows: minmax(0,1fr) auto;
+      transition: border-color var(--motion-fast) ease, transform var(--motion-fast) cubic-bezier(0.22,1,0.36,1);
+    }
+    .tile:hover { border-color: rgba(139,233,253,0.45); transform: translateY(-3px); }
+    .tile:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(139,233,253,0.42); }
+    .tile[aria-pressed="true"] { border-color: var(--accent); background: rgba(139,233,253,0.07); }
+    .viewport { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 84px;
+      background: linear-gradient(rgba(139,233,253,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(139,233,253,0.04) 1px, transparent 1px), rgba(1,6,15,0.5);
+      background-size: 20px 20px; }
+    .tcap { padding: 7px 9px; display: grid; gap: 1px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .tname { font-family: var(--mono); font-size: 9.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tmeta { font-family: var(--mono); font-size: 8.5px; color: var(--muted); }
+
+    /* ---- specimens ---- */
+    .dot { width: 15px; height: 15px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 18px rgba(139,233,253,0.6); }
+    .sq { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .bar { width: 62px; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transform-origin: left; }
+    .ring { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(139,233,253,0.4);
+      background: radial-gradient(circle at center, var(--accent) 0 8%, transparent 9%), conic-gradient(from 30deg, var(--accent), transparent 32%, var(--accent-2), transparent 70%); }
+    .field { position: absolute; inset: -40%; background: conic-gradient(from 45deg, transparent, rgba(139,233,253,0.16), transparent 30%, rgba(182,165,255,0.18), transparent 65%); }
+    .track { position: relative; width: 76px; height: 1px; background: linear-gradient(90deg, rgba(139,233,253,0.1), rgba(139,233,253,0.55), rgba(182,165,255,0.1)); }
+    .pkt { position: absolute; top: -2px; left: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px rgba(182,165,255,0.9); }
+    .card3 { width: 54px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: linear-gradient(145deg, var(--surface-1), rgba(8,13,25,0.8)); }
+    .sheenbox { position: relative; width: 62px; height: 32px; border-radius: 9px; overflow: hidden; background: rgba(139,233,253,0.14); }
+    .sheenbox i { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,0.42), transparent 68%); }
+    .pill2 { padding: 5px 11px; border-radius: 999px; font-size: 10px; font-family: var(--mono); border: 1px solid rgba(255,121,198,0.4); color: #ff79c6; background: rgba(255,121,198,0.1); }
+    .orb { position: relative; width: 62px; height: 62px; }
+    .orb span { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--accent); }
+
+    .run-drift    { animation: drift 6s cubic-bezier(0.22,1,0.36,1) 1 both; }
+    .run-breathe  { animation: breathe 3.2s ease-in-out 2 both; }
+    .run-pulse    { animation: pulse 2.8s ease-in-out 3 both; }
+    .run-flow     { animation: flow 2.6s ease-in-out 3 both; }
+    .run-packet   { animation: packet 1.9s cubic-bezier(0.4,0,0.2,1) 3 both; }
+    .run-lift     { animation: lift 900ms cubic-bezier(0.22,1,0.36,1) 2 both; }
+    .run-press    { animation: press 700ms ease 2 both; }
+    .run-viewin   { animation: viewin 900ms cubic-bezier(0.22,1,0.36,1) 1 both; }
+    .run-fill     { animation: fill 1400ms cubic-bezier(0.22,1,0.36,1) 1 both; }
+    .run-sheen    { animation: sheenmove 1200ms cubic-bezier(0.22,1,0.36,1) 2 both; }
+    .run-reject   { animation: reject 520ms cubic-bezier(0.36,0.07,0.19,0.97) 1 both; }
+    .run-orbit    { animation: orbit 4.6s linear 2 both; }
+
+    @keyframes drift   { to { transform: translate3d(9%, -6%, 0) rotate(360deg); } }
+    @keyframes breathe { 0%,100% { transform: scale(0.94); opacity: 0.7; } 50% { transform: scale(1.06); opacity: 1; } }
+    @keyframes pulse   { 0%,100% { opacity: 0.55; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
+    @keyframes flow    { 0%,100% { opacity: 0.3; transform: scaleX(0.88); } 50% { opacity: 1; transform: scaleX(1); } }
+    @keyframes packet  { from { left: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } to { left: 71px; opacity: 0; } }
+    @keyframes lift    { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes press   { 0%,100% { transform: scale(1); } 45% { transform: scale(0.9); } }
+    @keyframes viewin  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes fill    { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes sheenmove { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+    @keyframes reject  { 10%,90% { transform: translateX(-2px); } 20%,80% { transform: translateX(4px); } 30%,50%,70% { transform: translateX(-7px); } 40%,60% { transform: translateX(7px); } }
+    @keyframes orbit   { to { transform: rotate(360deg); } }
+
+    .detail {
+      border: 1px solid var(--line); border-radius: var(--radius-panel); box-shadow: var(--shadow);
+      background: linear-gradient(145deg, var(--surface-1), rgba(8,13,25,0.82));
+      padding: 20px; display: grid; grid-template-rows: auto auto minmax(0,1fr) auto; gap: 13px; min-height: 0;
+    }
+    .dhead { display: flex; align-items: baseline; gap: 8px; }
+    .dname { font-family: var(--mono); font-size: 14px; margin: 0; }
+    .dclass { font-family: var(--mono); font-size: 10px; color: var(--accent-2); margin: 0; }
+    .curvebox { display: flex; gap: 12px; align-items: center; }
+    .curvebox svg { border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; background: rgba(255,255,255,0.02); flex: none; }
+    .specs { display: grid; gap: 3px; }
+    .spec { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .spec b { color: var(--text); font-weight: 500; }
+    .dscroll { overflow: auto; min-height: 0; padding-right: 4px; }
+    .dscroll::-webkit-scrollbar { width: 6px; }
+    .dscroll::-webkit-scrollbar-thumb { background: rgba(139,233,253,0.2); border-radius: 99px; }
+    .sect { margin-bottom: 13px; }
+    .slabel { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+    .stext { margin: 0; font-size: 12.5px; line-height: 1.62; }
+    .uses { margin: 0; padding-left: 15px; display: grid; gap: 4px; }
+    .uses li { font-size: 12px; line-height: 1.5; color: var(--muted); }
+    .uses li::marker { color: var(--accent); }
+    .avoid li::marker { color: #ff79c6; }
+    .replay {
+      border: 1px solid var(--line); border-radius: 11px; padding: 9px; cursor: pointer;
+      background: rgba(255,255,255,0.045); font-family: var(--mono); font-size: 11px;
+      transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+    }
+    .replay:hover { background: rgba(139,233,253,0.12); border-color: rgba(139,233,253,0.45); }
+    .replay:active { background: var(--accent); color: var(--surface-0); border-color: var(--accent); }
+    .replay:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(139,233,253,0.42); }
+  </style>
+</helmet>
+
+<div class="page">
+  <div>
+    <p class="eyebrow">Asset library · motion</p>
+    <h1>Twelve motions, each with a meaning.</h1>
+    <p class="lede">The kit's rule is that motion reports state rather than decorating it, and that ambient animation runs a finite number of cycles and then lets the GPU sleep. Click a tile to replay it and read what it is for.</p>
+  </div>
+
+  <div class="body">
+    <div class="grid" id="grid"></div>
+    <div class="detail">
+      <div class="dhead">
+        <p class="dname" id="dName">field-drift</p>
+      </div>
+      <div class="curvebox">
+        <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true" id="curve"></svg>
+        <div class="specs" id="specs"></div>
+      </div>
+      <div class="dscroll" id="dScroll"></div>
+      <button class="replay" type="button" id="replay">Replay this motion</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() { this.boot(); }
+
+  boot() {
+    const grid = document.getElementById('grid');
+    if (!grid) { requestAnimationFrame(() => this.boot()); return; }
+
+    const M = [
+      { k: 'drift', name: 'field-drift', dur: '18s', ease: 'cubic-bezier(0.22, 1, 0.36, 1)', iter: '1',
+        cp: [0.22, 1, 0.36, 1], html: '<span class="field"></span>', wrapAnim: true,
+        def: 'The ambient conic field behind the whole shell. It drifts once across eighteen seconds, then stops for good.',
+        use: ['Establishing atmosphere on first paint', 'Signalling that a surface is alive without demanding attention'],
+        avoid: ['Looping it — a perpetual background repaint never lets the compositor idle', 'Any layer above content; it must stay at z-index -2'] },
+      { k: 'breathe', name: 'mark-breathe', dur: '3.2s', ease: 'ease-in-out', iter: '2',
+        cp: [0.42, 0, 0.58, 1], html: '<span class="ring"></span>',
+        def: 'The brand mark inhaling twice on load, then settling. Identity announces itself once and stops.',
+        use: ['Logo or mark on first mount', 'A one-time "the system is ready" beat'],
+        avoid: ['Infinite iteration — a permanently pulsing logo reads as a loading state that never resolves'] },
+      { k: 'pulse', name: 'node-pulse', dur: '2.8s', ease: 'ease-in-out', iter: '3',
+        cp: [0.42, 0, 0.58, 1], html: '<span class="dot"></span>',
+        def: 'Liveness on a graph node. Opacity and scale breathe together so the node reads as present rather than painted.',
+        use: ['Graph nodes carrying live state', 'Unresolved epistemic status, at a deeper amplitude'],
+        avoid: ['Static content — a pulsing element that never changes trains people to ignore pulses'] },
+      { k: 'flow', name: 'edge-flow', dur: '2.6s', ease: 'ease-in-out', iter: '3',
+        cp: [0.42, 0, 0.58, 1], html: '<span class="track"></span>',
+        def: 'An edge brightening and stretching to show a relation is active rather than merely drawn.',
+        use: ['Highlighting the edges touching a selected node', 'Showing a dependency is currently carrying load'],
+        avoid: ['Every edge at once — if all of them flow, none of them mean anything'] },
+      { k: 'packet', name: 'command-packet', dur: '1.9s', ease: 'cubic-bezier(0.4, 0, 0.2, 1)', iter: '3',
+        cp: [0.4, 0, 0.2, 1], html: '<span class="track"><span class="pkt"></span></span>',
+        def: 'A dot travelling an edge in the direction data actually moves. The only motion in the kit that encodes direction.',
+        use: ['Showing which way a typed relation points', 'Command flow across the Python and Rust boundary'],
+        avoid: ['Bidirectional edges — reversing the packet mid-flight reads as an error'] },
+      { k: 'lift', name: 'hover-lift', dur: '160ms', ease: 'ease', iter: '1',
+        cp: [0.25, 0.1, 0.25, 1], html: '<span class="card3"></span>',
+        def: 'Two pixels of rise on hover. The kit’s entire affordance vocabulary for "this responds".',
+        use: ['Any control or card that can be clicked', 'Paired with a border tint toward accent'],
+        avoid: ['Non-interactive panels — a lift that leads nowhere is a broken promise'] },
+      { k: 'press', name: 'press-settle', dur: '160ms', ease: 'ease', iter: '1',
+        cp: [0.25, 0.1, 0.25, 1], html: '<span class="sq"></span>',
+        def: 'Scale to 0.98 on active. The physical confirmation that a press registered, before any state change lands.',
+        use: ['Every button, immediately on pointer-down'],
+        avoid: ['Scaling below 0.94 — deeper than that reads as the element breaking'] },
+      { k: 'viewin', name: 'view-in', dur: '260ms', ease: 'cubic-bezier(0.22, 1, 0.36, 1)', iter: '1',
+        cp: [0.22, 1, 0.36, 1], html: '<span class="card3"></span>',
+        def: 'Eight pixels of rise and a fade as a view takes over. Long enough to read as a transition, short enough not to gate input.',
+        use: ['Switching tabs, routes, or panels', 'The normal motion token — 260ms — made visible'],
+        avoid: ['Content that updates in place; movement implies replacement'] },
+      { k: 'fill', name: 'quantity-fill', dur: '900ms', ease: 'cubic-bezier(0.22, 1, 0.36, 1)', iter: '1',
+        cp: [0.22, 1, 0.36, 1], html: '<span class="bar"><i></i></span>', target: 'i',
+        def: 'A bar scaling from its left origin so a quantity is read as arriving at a value, not just sitting at one.',
+        use: ['Proficiency, capacity, progress toward a known ceiling'],
+        avoid: ['Unknown or indeterminate progress — that needs a different, looping idiom'] },
+      { k: 'sheen', name: 'surface-sheen', dur: '720ms', ease: 'cubic-bezier(0.22, 1, 0.36, 1)', iter: '1',
+        cp: [0.22, 1, 0.36, 1], html: '<span class="sheenbox"><i></i></span>', target: 'i',
+        def: 'A diagonal highlight crossing a swatch on hover, so a flat colour block reads as a material surface.',
+        use: ['Colour chips, image tiles, anything glossy enough to catch light'],
+        avoid: ['Text containers — light sweeping across type hurts legibility'] },
+      { k: 'reject', name: 'reject-shake', dur: '520ms', ease: 'cubic-bezier(0.36, 0.07, 0.19, 0.97)', iter: '1',
+        cp: [0.36, 0.07, 0.19, 0.97], html: '<span class="pill2">invariant</span>',
+        def: 'A damped lateral shake for a violated invariant or a refused input. The only motion in the kit that means "no".',
+        use: ['Failed validation, a rejected command, a broken constraint'],
+        avoid: ['Warnings — shaking something the user can safely ignore devalues the signal'] },
+      { k: 'orbit', name: 'graph-orbit', dur: '4.6s', ease: 'linear', iter: 'idle only',
+        cp: [0, 0, 1, 1], html: '<span class="orb"><span style="transform:translate(24px,0)"></span><span style="transform:translate(-20px,12px);background:#b6a5ff"></span><span style="transform:translate(-4px,-22px);background:#90f7be"></span></span>',
+        def: 'Slow rotation of a three-dimensional scene while nobody is touching it, so depth is legible before interaction.',
+        use: ['Idle state of the knowledge graph', 'Any 3D scene whose shape is not obvious from one angle'],
+        avoid: ['While the user is dragging — competing rotation feels like the scene is fighting back'] }
+    ];
+
+    function el(t, c, x) { const e = document.createElement(t); if (c) { e.className = c; } if (x != null) { e.textContent = x; } return e; }
+
+    const dName = document.getElementById('dName');
+    const specs = document.getElementById('specs');
+    const dScroll = document.getElementById('dScroll');
+    const curve = document.getElementById('curve');
+    const replayBtn = document.getElementById('replay');
+    let current = M[0];
+    const tiles = [];
+
+    function play(entry) {
+      const t = tiles.filter(function (x) { return x.m.k === entry.k; })[0];
+      if (!t) { return; }
+      const node = entry.target ? t.vp.querySelector(entry.target) : (entry.wrapAnim ? t.vp.firstElementChild : t.vp.firstElementChild);
+      if (!node) { return; }
+      const cls = 'run-' + entry.k;
+      node.classList.remove(cls);
+      void node.offsetWidth;
+      node.classList.add(cls);
+    }
+
+    function drawCurve(cp) {
+      const p = 10, s = 56;
+      const x1 = p + cp[0] * s, y1 = p + s - cp[1] * s;
+      const x2 = p + cp[2] * s, y2 = p + s - cp[3] * s;
+      curve.innerHTML =
+        '<rect x="10" y="10" width="56" height="56" fill="none" stroke="rgba(255,255,255,0.08)"/>' +
+        '<line x1="10" y1="66" x2="66" y2="10" stroke="rgba(255,255,255,0.09)" stroke-dasharray="2 3"/>' +
+        '<path d="M10 66 C ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ', ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ', 66 10" fill="none" stroke="#8be9fd" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<circle cx="10" cy="66" r="2" fill="#b6a5ff"/><circle cx="66" cy="10" r="2" fill="#b6a5ff"/>';
+    }
+
+    function show(m) {
+      current = m;
+      dName.textContent = m.name;
+      specs.textContent = '';
+      const rows = [['duration', m.dur], ['easing', m.ease], ['iterations', m.iter]];
+      rows.forEach(function (r) {
+        const s = el('span', 'spec');
+        s.innerHTML = r[0] + ' <b>' + r[1] + '</b>';
+        specs.appendChild(s);
+      });
+      drawCurve(m.cp);
+
+      dScroll.textContent = '';
+      const s1 = el('div', 'sect');
+      s1.appendChild(el('span', 'slabel', 'What it means'));
+      s1.appendChild(el('p', 'stext', m.def));
+      dScroll.appendChild(s1);
+      const s2 = el('div', 'sect');
+      s2.appendChild(el('span', 'slabel', 'Use it for'));
+      const u1 = el('ul', 'uses');
+      m.use.forEach(function (x) { u1.appendChild(el('li', null, x)); });
+      s2.appendChild(u1); dScroll.appendChild(s2);
+      const s3 = el('div', 'sect');
+      s3.appendChild(el('span', 'slabel', 'Do not use it for'));
+      const u2 = el('ul', 'uses avoid');
+      m.avoid.forEach(function (x) { u2.appendChild(el('li', null, x)); });
+      s3.appendChild(u2); dScroll.appendChild(s3);
+    }
+
+    M.forEach(function (m) {
+      const b = el('button', 'tile');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      const vp = el('span', 'viewport');
+      vp.innerHTML = m.html;
+      const cap = el('span', 'tcap');
+      cap.appendChild(el('span', 'tname', m.name));
+      cap.appendChild(el('span', 'tmeta', m.dur + ' · ' + m.iter + '×'));
+      b.appendChild(vp); b.appendChild(cap);
+      b.addEventListener('click', function () {
+        tiles.forEach(function (t) { t.b.setAttribute('aria-pressed', String(t.b === b)); });
+        show(m); play(m);
+      });
+      grid.appendChild(b);
+      tiles.push({ b: b, vp: vp, m: m });
+    });
+
+    replayBtn.addEventListener('click', function () { play(current); });
+
+    tiles[0].b.setAttribute('aria-pressed', 'true');
+    show(M[0]);
+    let i = 0;
+    const stagger = setInterval(function () {
+      if (i >= M.length) { clearInterval(stagger); return; }
+      play(M[i]); i += 1;
+    }, 130);
+  }
+
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

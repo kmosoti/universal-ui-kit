@@ -1,0 +1,92 @@
+[workspace]
+resolver = "3"
+members = [
+    "apps/desktop",
+    "apps/devtools",
+    "apps/gallery",
+    "apps/web",
+    "bindings/python",
+    "crates/gpu-surface",
+    "crates/kernel",
+    "crates/protocol",
+    "crates/theme",
+    "crates/ui-dioxus",
+]
+default-members = [
+    "crates/gpu-surface",
+    "crates/kernel",
+    "crates/protocol",
+    "crates/theme",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT OR Apache-2.0"
+authors = ["Kennedy Mosoti"]
+
+[workspace.dependencies]
+# Application/runtime stack. Exact pins are intentional.
+dioxus = { version = "=0.7.10", default-features = false }
+eframe = { version = "=0.36.1", default-features = false, features = [
+    "accesskit",
+    "default_fonts",
+    "links",
+    "wayland",
+    "wgpu",
+    "x11",
+] }
+wgpu = "=30.0.0"
+bytemuck = { version = "=1.25.2", features = ["derive"] }
+pyo3 = { version = "=0.29.2", features = ["abi3-py312"] }
+
+# Stable protocol and web boundary.
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+wasm-bindgen = "=0.2.127"
+web-sys = { version = "=0.3.104", features = [
+    "AddEventListenerOptions",
+    "Blob",
+    "BlobPropertyBag",
+    "CanvasGradient",
+    "console",
+    "CanvasRenderingContext2d",
+    "CssStyleDeclaration",
+    "Document",
+    "DomRect",
+    "DomStringMap",
+    "Element",
+    "Event",
+    "EventTarget",
+    "HtmlCanvasElement",
+    "HtmlElement",
+    "Location",
+    "MediaQueryList",
+    "MouseEvent",
+    "PointerEvent",
+    "Url",
+    "WheelEvent",
+    "Window",
+] }
+console_error_panic_hook = "=0.1.7"
+
+# Workspace crates.
+ui-dioxus = { path = "crates/ui-dioxus", version = "=0.1.0" }
+ui-gpu-surface = { path = "crates/gpu-surface", version = "=0.1.0" }
+ui-kernel = { path = "crates/kernel", version = "=0.1.0" }
+ui-protocol = { path = "crates/protocol", version = "=0.1.0" }
+ui-theme = { path = "crates/theme", version = "=0.1.0" }
+
+[profile.release]
+codegen-units = 1
+# Fat, not thin. Measured on the gallery's served wasm in run refine-v040:
+# thin 1_156_013 bytes raw / 349_696 brotli, fat 1_023_950 / 315_544. Same
+# code, same behaviour, 33.4 KiB less over the wire, for about 40 seconds more
+# in `dx bundle`. Thin LTO leaves cross-crate duplicates that `wasm-opt -Oz`
+# cannot see, and this workspace is many small crates behind one binary, which
+# is the shape thin LTO handles worst.
+lto = "fat"
+opt-level = 3
+strip = "symbols"
+

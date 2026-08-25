@@ -1,0 +1,70 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "title": "BlueSphere star system"
+    },
+    {
+      "file": "Color.dc.html",
+      "x": 0,
+      "y": 1000,
+      "w": 1180,
+      "h": 1020,
+      "title": "Colour inventory"
+    },
+    {
+      "file": "Motion.dc.html",
+      "x": 1300,
+      "y": 1000,
+      "w": 1180,
+      "h": 980,
+      "title": "Motion inventory"
+    },
+    {
+      "file": "Resume.dc.html",
+      "x": 0,
+      "y": 2160,
+      "w": 1180,
+      "h": 1360,
+      "title": "Interactive résumé"
+    },
+    {
+      "file": "Portfolio.dc.html",
+      "x": 1300,
+      "y": 2160,
+      "w": 1180,
+      "h": 1080,
+      "title": "Project portfolio"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "start-here",
+      "x": 1420,
+      "y": 60,
+      "w": 300,
+      "text": "Start here.\n\nOne star, one plane, strictly nested orbits — a hierarchy of two-body problems, which is the configuration that actually persists.\n\nTwo axes, kept separate:\n• Mass = structural load — how much depends on a body.\n• Optical resolution = confidence — how clearly the evidence lets us make it out.\nEvidence arriving changes how sharply a body renders, never where it orbits.\n\nStar = the theory. Inner planets = claims. Planets = hypotheses, locked in orbital resonance with the claim that motivates them. Moons = mechanisms. Rings = invariants. Comets = experiments. Belt = mechanisms not yet bound to a hypothesis.\n\nNo black holes: one would mean a contradiction — an empty constraint intersection. There are none."
+    },
+    {
+      "id": "library-note",
+      "x": 1420,
+      "y": 420,
+      "w": 300,
+      "text": "The two inventories below are the source of every colour and motion used across the other three artboards.\n\nEach entry carries a semantic definition, what to use it for, and what not to use it for — plus measured contrast on the colour side and the easing curve on the motion side."
+    },
+    {
+      "id": "placeholders",
+      "x": 2620,
+      "y": 2160,
+      "w": 280,
+      "text": "Bracketed fields on the résumé — dates, employer, contact, skill levels — are yours to fill.\n\nEverything unbracketed is real: it comes from the BlueSphere graph or the universal-ui-kit repository."
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
