@@ -31,7 +31,7 @@ jobs:
       - uses: extractions/setup-just@v4
         with:
           just-version: "1.57.0"
-      - uses: dtolnay/rust-toolchain@1.98.0
+      - uses: dtolnay/rust-toolchain@1.100.0
         with:
           components: clippy,rustfmt
           targets: wasm32-unknown-unknown
@@ -57,7 +57,7 @@ jobs:
       - uses: extractions/setup-just@v4
         with:
           just-version: "1.57.0"
-      - uses: dtolnay/rust-toolchain@1.98.0
+      - uses: dtolnay/rust-toolchain@1.100.0
       - uses: Swatinem/rust-cache@v2.9.2
         with:
           workspaces: ". -> .build/cargo"
