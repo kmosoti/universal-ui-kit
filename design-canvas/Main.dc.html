@@ -1,0 +1,820 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --surface-1: rgba(15, 23, 42, 0.78);
+      --line: rgba(166, 214, 255, 0.18);
+      --text: #edf5ff;
+      --muted: #98a9bf;
+      --accent: #8be9fd;
+      --accent-2: #b6a5ff;
+      --radius-panel: 22px;
+      --motion-fast: 160ms;
+      --shadow: 0 24px 80px rgba(0,0,0,0.34);
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; width: 1280px; height: 860px; overflow: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--text);
+      background: #04060e;
+    }
+    a { color: var(--accent); } a:hover { color: var(--accent-2); }
+    button { font: inherit; color: inherit; }
+    .wrap { display: grid; grid-template-columns: minmax(0,1fr) 336px; gap: 20px; padding: 24px; height: 860px; }
+    .stage {
+      position: relative; border: 1px solid rgba(139,233,253,0.14); border-radius: var(--radius-panel);
+      overflow: hidden; touch-action: none; cursor: grab; background: #04060e;
+    }
+    .stage:active { cursor: grabbing; }
+    .stage canvas { display: block; width: 100%; height: 100%; }
+    .hud { position: absolute; left: 15px; top: 14px; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 30px); }
+    .pill {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; padding: 4px 9px;
+      border-radius: 999px; cursor: pointer; border: 1px solid rgba(255,255,255,0.13);
+      background: rgba(6,10,20,0.72); color: var(--muted);
+      transition: color var(--motion-fast) ease, background-color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+    }
+    .pill:hover { border-color: currentColor; color: var(--text); }
+    .pill[aria-pressed="true"] { color: #04060e; font-weight: 600; border-color: transparent; }
+    .pill:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(139,233,253,0.42); }
+    .stability {
+      position: absolute; right: 14px; top: 14px; display: flex; align-items: center; gap: 7px;
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; color: rgba(237,245,255,0.5);
+      background: rgba(6,10,20,0.72); border: 1px solid rgba(144,247,190,0.28);
+      padding: 4px 10px; border-radius: 999px; pointer-events: none;
+    }
+    .stability i { width: 6px; height: 6px; border-radius: 50%; background: #90f7be; display: block; }
+    .stage-tag {
+      position: absolute; right: 14px; bottom: 12px; font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: rgba(237,245,255,0.3); pointer-events: none;
+    }
+    .side { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 14px; min-height: 0; }
+    .panel {
+      border: 1px solid var(--line); border-radius: var(--radius-panel);
+      background: linear-gradient(145deg, var(--surface-1), rgba(8,13,25,0.82));
+      box-shadow: var(--shadow); padding: 18px;
+    }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+    h1 { margin: 0 0 6px; font-size: 25px; line-height: 1.05; letter-spacing: -0.035em; }
+    .sub { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+    .counts { display: flex; gap: 14px; margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+    .counts b { color: var(--text); font-weight: 500; }
+    .read { overflow: auto; min-height: 0; }
+    .read::-webkit-scrollbar { width: 6px; }
+    .read::-webkit-scrollbar-thumb { background: rgba(139,233,253,0.2); border-radius: 99px; }
+    .bodyline { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+    .bdot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .bkind { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; }
+    h2 { margin: 0 0 4px; font-size: 16.5px; letter-spacing: -0.02em; line-height: 1.25; }
+    .uri { font-family: var(--mono); font-size: 10.5px; color: var(--accent-2); margin: 0 0 11px; word-break: break-all; }
+    .defn { margin: 0 0 13px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+    .gauge { margin-bottom: 11px; }
+    .glabel { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .gbar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .gbar i { display: block; height: 100%; border-radius: 99px; transform-origin: left; transition: transform 420ms cubic-bezier(0.22,1,0.36,1); }
+    .relgroup { margin-bottom: 11px; }
+    .rellabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; display: block; }
+    .rel {
+      display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; padding: 6px 8px;
+      margin-bottom: 3px; border-radius: 9px; cursor: pointer; border: 1px solid transparent;
+      background: rgba(255,255,255,0.03); font-size: 12px;
+      transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, transform var(--motion-fast) ease;
+    }
+    .rel:hover { background: rgba(139,233,253,0.09); border-color: rgba(139,233,253,0.3); transform: translateX(2px); }
+    .rel:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(139,233,253,0.42); }
+    .rel .d { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+    .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; font-size: 10.5px; color: var(--muted); }
+    .legend div { display: flex; align-items: center; gap: 6px; }
+  </style>
+</helmet>
+
+<div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="gcanvas"></canvas>
+    <div class="hud" id="hud"></div>
+    <span class="stability"><i></i><span id="stabText">hierarchical · stable</span></span>
+    <span class="stage-tag">bluesphere · one star system</span>
+  </div>
+
+  <div class="side">
+    <div class="panel">
+      <p class="eyebrow">Epistemic star system</p>
+      <h1>BlueSphere</h1>
+      <p class="sub">One star, one flat plane, strictly nested orbits — the configuration that actually persists. Gravity is structural load: how much depends on a body. Confidence is optical resolution: how clearly we can yet make it out.</p>
+      <div class="counts" id="counts"></div>
+    </div>
+
+    <div class="panel read" id="reader"></div>
+
+    <div class="panel">
+      <p class="eyebrow" style="margin-bottom:8px">Bodies</p>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{"orbits":{"editor":"boolean","default":true,"section":"Scene"},"timeScale":{"editor":"range","default":1,"min":0,"max":3,"step":0.1,"section":"Scene"},"labelMode":{"editor":"enum","default":"major","options":["all","major","selected"],"section":"Scene"}}'>
+class Component extends DCLogic {
+  componentDidMount() { this.boot(); }
+
+  boot() {
+    const canvas = document.getElementById('gcanvas');
+    const stage = document.getElementById('stage');
+    if (!canvas || !stage) { requestAnimationFrame(() => this.boot()); return; }
+
+    const self = this;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------------------------------------------------------------
+       Two independent axes, deliberately not conflated:
+         mass      = structural load  (how many bodies depend on it)
+         sharpness = epistemic status (how well resolved it is)
+       Orbits derive from mass only, so learning something changes how
+       clearly a body renders — never where it sits. That is what makes
+       the system stable.
+    ---------------------------------------------------------------- */
+    const KIND = {
+      star:     { c: '#ffd48a', label: 'Star',        defn: 'The theory the whole programme is lit by. One primary, at the centre of mass — every other body is bound to it.' },
+      inner:    { c: '#ffb86c', label: 'Inner planet', defn: 'An empirical claim. Close in, strongly lit, and the ground everything further out is reasoning from.' },
+      planet:   { c: '#8be9fd', label: 'Planet',      defn: 'A hypothesis. Lit by the star rather than emitting; it carries the mechanisms that implement it as moons.' },
+      moon:     { c: '#90f7be', label: 'Moon',        defn: 'A mechanism, bound to the hypothesis it implements. It goes where its planet goes.' },
+      ring:     { c: '#ff79c6', label: 'Ring',        defn: 'An invariant, encircling the mechanism it bounds. A limit that holds from the inside.' },
+      asteroid: { c: '#9fb0c6', label: 'Belt object',  defn: 'A mechanism specified but not yet bound to any hypothesis — real material in the system that has not accreted onto a planet.' },
+      comet:    { c: '#f1fa8c', label: 'Comet',       defn: 'An experiment on a long eccentric orbit. It returns periodically to the hypothesis it tests, and passes on.' },
+      distant:  { c: '#c9d6e8', label: 'Distant star', defn: 'External literature. Light that left another system long ago; cited here, bound to nothing.' }
+    };
+    const SHARP = {
+      evidence_supported: { s: 1.0,  label: 'fully resolved' },
+      plausible:          { s: 0.66, label: 'partially resolved' },
+      hypothesis:         { s: 0.4,  label: 'low resolution' },
+      unresolved:         { s: 0.16, label: 'unresolved — located, not yet made out' }
+    };
+    const RELS = {
+      cites:      { c: '#c9d6e8', verb: 'cites' },
+      motivates:  { c: '#ffb86c', verb: 'motivates' },
+      implements: { c: '#90f7be', verb: 'implements' },
+      constrains: { c: '#ff79c6', verb: 'constrains' },
+      tests:      { c: '#f1fa8c', verb: 'tests' }
+    };
+
+    const RAW = [
+      ['FEP','Theory','Free Energy Principle','evidence_supported'],
+      ['Friston2010','Source','Friston 2010 — Free Energy Principle',null],
+      ['NonhumanPrecursors','Claim','Nonhuman replay, planning, abstraction precursors','evidence_supported'],
+      ['HumanAmplification','Claim','Human amplification of depth, hierarchy, recombination, control, culture','plausible'],
+      ['PartialRelationalAnalogy','Claim','Analogy preserves partial relational structure','evidence_supported'],
+      ['H001','Hypothesis','Constraint contraction as a reasoning primitive','hypothesis'],
+      ['H002','Hypothesis','Closure from sufficient structured constraints','hypothesis'],
+      ['H003','Hypothesis','Recursive structured abstraction improves cross-domain transfer','hypothesis'],
+      ['H004','Hypothesis','Explicit simulate/revise/commit separation improves reliability','hypothesis'],
+      ['H005','Hypothesis','Entropy-like measures can track useful cognitive progress','unresolved'],
+      ['WorldModel','Mechanism','Probabilistic world model',null],
+      ['ConstraintRegionEngine','Mechanism','Constraint-region representation and contraction',null],
+      ['ClosureEngine','Mechanism','Constraint-driven closure engine',null],
+      ['ForkableSandbox','Mechanism','Forkable counterfactual sandbox',null],
+      ['MetaASV','Mechanism','Meta-ASV typed subgraph/program handle',null],
+      ['LanguageCodec','Mechanism','Compositional ASV language codec',null],
+      ['StructuralAlignmentEngine','Mechanism','Partial structural alignment engine',null],
+      ['VerifierBoundary','Mechanism','Verifier / falsification boundary',null],
+      ['CGAModule','Mechanism','Conformal Geometric Algebra module for genuine spatial geometry',null],
+      ['EntropyMetricLayer','Mechanism','Entropy / uncertainty progress metric layer',null],
+      ['ProbabilityOwnsUncertainty','Invariant','Probability owns uncertainty',null],
+      ['TypedRelationsOwnSemantics','Invariant','Typed relations own semantic roles',null],
+      ['EmptyIntersectionContradiction','Invariant','Empty intersection means contradiction, not certainty',null],
+      ['NoSideEffectsBeforeCommit','Invariant','Counterfactual execution has no external side effects',null],
+      ['ProvenanceExpansionPath','Invariant','Abstractions retain provenance and an expansion path',null],
+      ['TargetDomainVerification','Invariant','Transferred analogies require target-domain verification',null],
+      ['CGAOnlyForGeometry','Invariant','CGA is used only for genuinely geometric structure',null],
+      ['GoodhartAudit','Invariant','Progress signals are tested for proxy gaming and premature collapse',null],
+      ['EXP001','Experiment','Constraint contraction vs serial search',null],
+      ['EXP002','Experiment','Closure under structured missingness',null],
+      ['EXP003','Experiment','Recursive abstraction transfer',null],
+      ['EXP004','Experiment','Sandbox side-effect reliability',null],
+      ['EXP005','Experiment','Entropy progress signal audit',null]
+    ];
+    const EDGES = [
+      ['FEP','Friston2010','cites'],
+      ['FEP','H001','motivates'],
+      ['NonhumanPrecursors','H004','motivates'],
+      ['HumanAmplification','H003','motivates'],
+      ['HumanAmplification','H004','motivates'],
+      ['PartialRelationalAnalogy','H003','motivates'],
+      ['H001','ConstraintRegionEngine','implements'],
+      ['H002','ClosureEngine','implements'],
+      ['H003','MetaASV','implements'],
+      ['H003','StructuralAlignmentEngine','implements'],
+      ['H004','ForkableSandbox','implements'],
+      ['H005','EntropyMetricLayer','implements'],
+      ['WorldModel','ProbabilityOwnsUncertainty','constrains'],
+      ['ConstraintRegionEngine','EmptyIntersectionContradiction','constrains'],
+      ['ClosureEngine','VerifierBoundary','constrains'],
+      ['ForkableSandbox','NoSideEffectsBeforeCommit','constrains'],
+      ['MetaASV','TypedRelationsOwnSemantics','constrains'],
+      ['MetaASV','ProvenanceExpansionPath','constrains'],
+      ['StructuralAlignmentEngine','TargetDomainVerification','constrains'],
+      ['CGAModule','CGAOnlyForGeometry','constrains'],
+      ['EntropyMetricLayer','GoodhartAudit','constrains'],
+      ['EXP001','H001','tests'],
+      ['EXP002','H002','tests'],
+      ['EXP003','H003','tests'],
+      ['EXP004','H004','tests'],
+      ['EXP005','H005','tests']
+    ];
+
+    const B = {}, bodies = [];
+    RAW.forEach(function (r) {
+      const b = { id: r[0], gtype: r[1], label: r[2], status: r[3],
+                  sharp: r[3] ? SHARP[r[3]].s : 0.85, kind: null, parent: null,
+                  a: 0, w: 0, phase: 0, ecc: 0, inc: 0, node: 6, load: 0, rings: [],
+                  P: { x: 0, y: 0, z: 0 }, S: { x: 0, y: 0, k: 1, z: 0 } };
+      B[r[0]] = b; bodies.push(b);
+    });
+    const adj = {};
+    bodies.forEach(function (b) { adj[b.id] = []; });
+    EDGES.forEach(function (e) {
+      adj[e[0]].push({ id: e[1], rel: e[2], dir: 'out' });
+      adj[e[1]].push({ id: e[0], rel: e[2], dir: 'in' });
+    });
+    const inb = function (id, rel) { return adj[id].filter(function (l) { return l.rel === rel && l.dir === 'in'; }); };
+    const out = function (id, rel) { return adj[id].filter(function (l) { return l.rel === rel && l.dir === 'out'; }); };
+
+    let seed = 11;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+
+    /* Structural load: how many bodies hang off this one. This is the mass. */
+    bodies.forEach(function (b) {
+      b.load = out(b.id, 'implements').length + out(b.id, 'constrains').length +
+               out(b.id, 'motivates').length + inb(b.id, 'tests').length;
+    });
+
+    const MU = 26000;                    /* star gravitational parameter */
+    const kep = function (a) { return Math.sqrt(MU / (a * a * a)); };
+
+    /* --- the one star --- */
+    const star = B.FEP;
+    star.kind = 'star'; star.a = 0; star.node = 30;
+
+    /* --- inner planets: claims, on a nearly flat plane --- */
+    const claims = bodies.filter(function (b) { return b.gtype === 'Claim'; });
+    claims.forEach(function (c, i) {
+      c.kind = 'inner';
+      c.parent = star;
+      c.a = 126 + i * 40;
+      c.inc = (rnd() - 0.5) * 0.10;
+      c.phase = rnd() * Math.PI * 2;
+      c.w = kep(c.a);
+      c.node = 8 + c.load * 1.6;
+    });
+
+    /* --- planets: hypotheses. Motivation becomes ORBITAL RESONANCE, an
+           integer period ratio with the motivating claim — the classic
+           stabilising configuration, not a hierarchy. --- */
+    const RATIOS = [[2, 1], [3, 2], [5, 3], [7, 4]];
+    const hyps = bodies.filter(function (b) { return b.gtype === 'Hypothesis'; });
+    hyps.forEach(function (h, i) {
+      h.kind = 'planet';
+      h.parent = star;
+      const mot = inb(h.id, 'motivates');
+      h.motivators = mot.map(function (m) { return m.id; });
+      const anchor = mot.length ? B[mot[0].id] : null;
+      if (anchor && isFinite(anchor.w) && anchor.w > 0) {
+        /* Resonance only works against another orbiting body. */
+        const r = RATIOS[i % RATIOS.length];
+        h.resonance = r[0] + ':' + r[1];
+        h.resonantWith = anchor.id;
+        h.w = anchor.w * (r[1] / r[0]);
+        h.a = Math.cbrt(MU / (h.w * h.w));
+      } else if (anchor && anchor.kind === 'star') {
+        /* Motivated by the primary itself: an ordinary direct orbit.
+           The star has no period, so there is nothing to resonate with. */
+        h.motivatedByPrimary = anchor.id;
+        h.a = 252 + i * 22;
+        h.w = kep(h.a);
+      } else {
+        h.a = 300 + i * 26;
+        h.w = kep(h.a);
+      }
+      h.inc = (rnd() - 0.5) * 0.12;
+      h.phase = rnd() * Math.PI * 2;
+      h.node = 10 + h.load * 1.5;
+    });
+
+    /* --- moons: mechanisms bound to their hypothesis --- */
+    const mechs = bodies.filter(function (b) { return b.gtype === 'Mechanism'; });
+    let beltIndex = 0;
+    mechs.forEach(function (m) {
+      const impl = inb(m.id, 'implements');
+      if (impl.length) {
+        m.kind = 'moon';
+        m.parent = B[impl[0].id];
+        m.a = 26 + (m.parent.moonCount || 0) * 11;
+        m.parent.moonCount = (m.parent.moonCount || 0) + 1;
+        m.w = Math.sqrt(140 / (m.a * m.a * m.a)) * 9;
+        m.node = 4.6;
+      } else {
+        m.kind = 'asteroid';
+        m.parent = star;
+        m.a = 452 + (beltIndex % 3) * 17;
+        m.phase = (beltIndex / 4) * Math.PI * 2 + 0.4;
+        beltIndex += 1;
+        m.w = kep(m.a);
+        m.node = 4.2;
+      }
+      m.inc = (rnd() - 0.5) * 0.16;
+      if (m.phase === 0) { m.phase = rnd() * Math.PI * 2; }
+    });
+
+    /* --- rings: invariants encircling the mechanism they bound --- */
+    bodies.filter(function (b) { return b.gtype === 'Invariant'; }).forEach(function (v) {
+      const con = inb(v.id, 'constrains');
+      v.kind = 'ring';
+      if (con.length) {
+        v.parent = B[con[0].id];
+        v.parent.rings.push(v);
+        v.ringIndex = v.parent.rings.length - 1;
+      } else {
+        v.parent = star; v.a = 500; v.w = kep(500);
+        v.phase = rnd() * Math.PI * 2; v.inc = (rnd() - 0.5) * 0.2;
+      }
+      v.node = 3;
+    });
+
+    /* --- comets: experiments. Eccentric heliocentric orbits whose
+           perihelion sits at the radius of the hypothesis they test. --- */
+    bodies.filter(function (b) { return b.gtype === 'Experiment'; }).forEach(function (x, i) {
+      const tgt = out(x.id, 'tests');
+      x.kind = 'comet';
+      x.parent = star;
+      const target = tgt.length ? B[tgt[0].id] : null;
+      const q = target ? target.a : 260;
+      x.ecc = 0.58;
+      x.a = q / (1 - x.ecc);
+      x.w = kep(x.a);
+      x.phase = (target ? target.phase : 0) + 0.4 + i * 0.3;
+      x.inc = (rnd() - 0.5) * 0.55;
+      x.node = 3.4;
+      x.tests = target ? target.id : null;
+    });
+
+    /* Guard: a single non-finite orbital element would throw inside the
+       canvas gradient calls and kill the animation loop for good. */
+    bodies.forEach(function (b) {
+      if (!isFinite(b.a) || b.a < 0) { b.a = 300; }
+      if (!isFinite(b.w)) { b.w = kep(Math.max(1, b.a)); }
+      if (!isFinite(b.phase)) { b.phase = 0; }
+      if (!isFinite(b.inc)) { b.inc = 0; }
+    });
+
+    /* --- distant star: the cited source, outside the system --- */
+    bodies.filter(function (b) { return b.gtype === 'Source'; }).forEach(function (s) {
+      s.kind = 'distant'; s.parent = null; s.node = 5;
+      s.fixed = { x: -720, y: -250, z: -420 };
+    });
+
+    /* Belt filler — real material, not decoration: small rocks marking the
+       same orbital band the unattached mechanisms occupy. */
+    const ROCKS = [];
+    for (let i = 0; i < 90; i += 1) {
+      ROCKS.push({ a: 440 + rnd() * 46, phase: rnd() * Math.PI * 2,
+                   inc: (rnd() - 0.5) * 0.16, m: 0.3 + rnd() * 0.7 });
+    }
+    const FIELD = [];
+    for (let i = 0; i < 200; i += 1) {
+      FIELD.push({ x: (rnd() - 0.5) * 2600, y: (rnd() - 0.5) * 1600, z: (rnd() - 0.5) * 2600, m: rnd() });
+    }
+
+    /* ---------- render ---------- */
+    let W = 0, H = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const ctx = canvas.getContext('2d');
+    let rotY = 0.4, rotX = -0.62, selected = null, hovered = null, filter = null;
+    let drag = false, moved = 0, lx = 0, ly = 0, t0 = 0, clock = 0;
+
+    function resize() {
+      const r = stage.getBoundingClientRect();
+      W = Math.max(320, r.width); H = Math.max(320, r.height);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function rgba(hex, a) {
+      const v = parseInt(hex.slice(1), 16);
+      return 'rgba(' + ((v >> 16) & 255) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',' + Math.max(0, a).toFixed(3) + ')';
+    }
+    function proj(p) {
+      const cy = Math.cos(rotY), sy = Math.sin(rotY);
+      const x1 = p.x * cy - p.z * sy, z1 = p.x * sy + p.z * cy;
+      const cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const y1 = p.y * cx - z1 * sx, z2 = p.y * sx + z1 * cx;
+      const k = 1350 / (1350 + z2 + 760);
+      const fit = Math.min(W, H) / 1000;
+      return { x: W / 2 + x1 * k * fit, y: H / 2 + y1 * k * fit, k: k, z: z2 };
+    }
+    function orbitPoint(o, ang) {
+      const r = o.ecc ? o.a * (1 - o.ecc * o.ecc) / (1 + o.ecc * Math.cos(ang)) : o.a;
+      const x = r * Math.cos(ang), z = r * Math.sin(ang);
+      const ci = Math.cos(o.inc || 0), si = Math.sin(o.inc || 0);
+      return { x: x, y: -z * si, z: z * ci };
+    }
+    const chain = bodies.slice().sort(function (a, b) {
+      function d(x) { let n = 0, c = x; while (c.parent) { n += 1; c = c.parent; } return n; }
+      return d(a) - d(b);
+    });
+    function place(b) {
+      if (b.fixed) { b.P = b.fixed; return; }
+      if (!b.parent) { b.P = { x: 0, y: 0, z: 0 }; return; }
+      if (b.kind === 'ring') { b.P = b.parent.P; return; }
+      const pp = b.parent.P;
+      const o = orbitPoint(b, b.phase + clock * b.w);
+      b.P = { x: pp.x + o.x, y: pp.y + o.y, z: pp.z + o.z };
+    }
+    function litSet() {
+      const a = selected || hovered;
+      if (!a) { return null; }
+      const s = {}; s[a] = true;
+      adj[a].forEach(function (l) { s[l.id] = true; });
+      return s;
+    }
+
+    /* A body's epistemic status changes only how sharply it renders. */
+    function drawResolved(p, r, colour, alpha, sharp) {
+      const blur = 1 + (1 - sharp) * 2.6;
+      const halo = ctx.createRadialGradient(p.x, p.y, r * 0.7, p.x, p.y, r * blur * 2.1);
+      halo.addColorStop(0, rgba(colour, 0.42 * alpha * (1 - sharp * 0.55)));
+      halo.addColorStop(1, rgba(colour, 0));
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * blur * 2.1, 0, Math.PI * 2); ctx.fill();
+      if (sharp < 0.3) {
+        /* point source: located, not yet made out — diffraction spikes only */
+        ctx.strokeStyle = rgba(colour, 0.4 * alpha);
+        ctx.lineWidth = 0.8;
+        const sp = r * 2.6;
+        ctx.beginPath();
+        ctx.moveTo(p.x - sp, p.y); ctx.lineTo(p.x + sp, p.y);
+        ctx.moveTo(p.x, p.y - sp); ctx.lineTo(p.x, p.y + sp);
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.55, 0, Math.PI * 2);
+        ctx.fillStyle = rgba(colour, 0.9 * alpha); ctx.fill();
+        return;
+      }
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(colour, (0.35 + sharp * 0.6) * alpha); ctx.fill();
+      if (sharp > 0.55) {
+        /* resolved surface: a visible band and a crisp limb */
+        ctx.save();
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.clip();
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + r * 0.22, r * 1.1, r * 0.24, 0, 0, Math.PI * 2);
+        ctx.fillStyle = rgba('#ffffff', 0.1 * alpha * sharp); ctx.fill();
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = rgba(colour, 0.6 * alpha); ctx.lineWidth = 0.9; ctx.stroke();
+      }
+    }
+
+    function frame(ts) {
+      if (!t0) { t0 = ts; }
+      const time = (ts - t0) / 1000;
+      const props = self.props || {};
+      const speed = props.timeScale == null ? 1 : props.timeScale;
+      const showOrbits = props.orbits !== false;
+      const labelMode = props.labelMode || 'major';
+      if (!reduced) { clock += speed * 0.6; if (!drag) { rotY += 0.0003; } }
+
+      ctx.clearRect(0, 0, W, H);
+      const hz = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.6);
+      hz.addColorStop(0, 'rgba(70,95,175,0.13)');
+      hz.addColorStop(0.55, 'rgba(35,55,120,0.05)');
+      hz.addColorStop(1, 'rgba(4,6,14,0)');
+      ctx.fillStyle = hz; ctx.fillRect(0, 0, W, H);
+
+      FIELD.forEach(function (s) {
+        const p = proj(s);
+        if (p.k <= 0.05) { return; }
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.3, s.m * 1.2 * p.k), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(220,232,248,' + (0.08 + s.m * 0.35 * p.k).toFixed(3) + ')';
+        ctx.fill();
+      });
+
+      chain.forEach(place);
+      bodies.forEach(function (b) { b.S = proj(b.P); });
+      const lit = litSet();
+
+      if (showOrbits) {
+        bodies.forEach(function (b) {
+          if (!b.parent || !b.a || b.kind === 'ring') { return; }
+          const dim = filter && b.kind !== filter;
+          const on = (!lit || lit[b.id]) && !dim;
+          ctx.beginPath();
+          for (let i = 0; i <= 56; i += 1) {
+            const ang = (i / 56) * Math.PI * 2;
+            const o = orbitPoint(b, ang);
+            const q = proj({ x: b.parent.P.x + o.x, y: b.parent.P.y + o.y, z: b.parent.P.z + o.z });
+            if (i === 0) { ctx.moveTo(q.x, q.y); } else { ctx.lineTo(q.x, q.y); }
+          }
+          ctx.closePath();
+          const rc = b.kind === 'comet' ? KIND.comet.c : b.kind === 'moon' ? KIND.moon.c : KIND[b.kind].c;
+          ctx.strokeStyle = rgba(rc, on ? 0.15 : 0.035);
+          ctx.lineWidth = 0.7; ctx.stroke();
+        });
+      }
+
+      /* belt band */
+      ROCKS.forEach(function (r) {
+        const o = orbitPoint({ a: r.a, inc: r.inc, ecc: 0 }, r.phase + clock * kep(r.a));
+        const p = proj(o);
+        const dim = filter && filter !== 'asteroid';
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.4, r.m * 1.3 * p.k), 0, Math.PI * 2);
+        ctx.fillStyle = rgba(KIND.asteroid.c, (dim ? 0.06 : 0.26) * r.m * p.k);
+        ctx.fill();
+      });
+
+      if (lit) {
+        const a = selected || hovered;
+        adj[a].forEach(function (l) {
+          const p1 = B[a].S, p2 = B[l.id].S;
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y);
+          ctx.quadraticCurveTo((p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 24, p2.x, p2.y);
+          ctx.strokeStyle = rgba(RELS[l.rel].c, 0.4);
+          ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+        });
+      }
+
+      const order = bodies.slice().sort(function (m, n) { return n.S.z - m.S.z; });
+      order.forEach(function (b) {
+        if (b.kind === 'ring' && b.parent && b.parent.kind !== 'star') { b._on = false; return; }
+        const p = b.S;
+        const dim = filter && b.kind !== filter;
+        const on = (!lit || lit[b.id]) && !dim;
+        const alpha = on ? Math.min(1, 0.34 + p.k * 0.8) : 0.1;
+        const isSel = selected === b.id;
+        const scale = Math.min(W, H) / 1000;
+        const r = Math.max(1.4, b.node * p.k * scale * 1.5);
+        const c = KIND[b.kind].c;
+        if (!isFinite(p.x) || !isFinite(p.y) || !isFinite(r)) { b._on = false; return; }
+
+        if (b.kind === 'star') {
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 6.5);
+          g.addColorStop(0, rgba(c, 0.6 * alpha));
+          g.addColorStop(0.3, rgba(c, 0.15 * alpha));
+          g.addColorStop(1, rgba(c, 0));
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, r * 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = rgba('#fffdf4', 0.95 * alpha); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.35, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(c, 0.35 * alpha); ctx.lineWidth = 1; ctx.stroke();
+        } else if (b.kind === 'comet') {
+          const dx = p.x - B.FEP.S.x, dy = p.y - B.FEP.S.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const near = 1 - Math.min(0.9, len / (420 * scale));
+          const tl = (14 + near * 52) * p.k;
+          const tx = p.x + (dx / len) * tl, ty = p.y + (dy / len) * tl;
+          const g = ctx.createLinearGradient(p.x, p.y, tx, ty);
+          g.addColorStop(0, rgba(c, 0.62 * alpha));
+          g.addColorStop(1, rgba(c, 0));
+          ctx.strokeStyle = g; ctx.lineWidth = Math.max(1, r * 1.2); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(tx, ty); ctx.stroke();
+          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = rgba('#fffbe8', 0.92 * alpha); ctx.fill();
+        } else if (b.kind === 'moon') {
+          ctx.beginPath(); ctx.arc(p.x, p.y, r * 3, 0, Math.PI * 2);
+          ctx.fillStyle = rgba(c, 0.1 * alpha); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = rgba(c, 0.92 * alpha); ctx.fill();
+          b.rings.forEach(function (v, i) {
+            const rr = r * (2.5 + i * 1.05);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(0.45 + i * 0.5);
+            ctx.scale(1, 0.3);
+            ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2);
+            ctx.strokeStyle = rgba(KIND.ring.c, (i === 0 ? 0.66 : 0.42) * alpha);
+            ctx.lineWidth = 1.1; ctx.stroke();
+            ctx.restore();
+            v.S = { x: p.x + rr, y: p.y, k: p.k, z: p.z };
+            v._on = on; v._hit = 7;
+          });
+        } else if (b.kind === 'asteroid') {
+          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = rgba(c, 0.8 * alpha); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.4, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(c, 0.2 * alpha); ctx.lineWidth = 0.7; ctx.stroke();
+          b.rings.forEach(function (v, i) {
+            const rr = r * (2.4 + i * 0.9);
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(0.5 + i * 0.5); ctx.scale(1, 0.3);
+            ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2);
+            ctx.strokeStyle = rgba(KIND.ring.c, 0.5 * alpha); ctx.lineWidth = 1; ctx.stroke();
+            ctx.restore();
+            v.S = { x: p.x + rr, y: p.y, k: p.k, z: p.z }; v._on = on; v._hit = 7;
+          });
+        } else if (b.kind === 'distant') {
+          ctx.beginPath(); ctx.arc(p.x, p.y, r * 3.4, 0, Math.PI * 2);
+          ctx.fillStyle = rgba(c, 0.13 * alpha); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.7, 0, Math.PI * 2);
+          ctx.fillStyle = rgba('#ffffff', 0.85 * alpha); ctx.fill();
+        } else {
+          drawResolved(p, r, c, alpha, b.sharp);
+        }
+
+        if (isSel) {
+          const rr = Math.max(13, r * 2.6);
+          ctx.beginPath(); ctx.arc(p.x, p.y, rr + Math.sin(time * 2.4) * 2, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(c, 0.5); ctx.lineWidth = 1.2; ctx.stroke();
+        }
+
+        const major = b.kind === 'star' || b.kind === 'inner' || b.kind === 'planet';
+        const show = on && (labelMode === 'all' || isSel || hovered === b.id ||
+                     (labelMode === 'major' && major && p.k > 0.55));
+        if (show) {
+          ctx.font = '500 ' + (10.5 * Math.max(0.8, p.k)).toFixed(1) + 'px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          const t = b.label.length > 26 ? b.label.slice(0, 25) + '…' : b.label;
+          ctx.fillStyle = 'rgba(237,245,255,' + (isSel ? 0.98 : 0.58 * alpha).toFixed(3) + ')';
+          ctx.fillText(t, p.x, p.y - Math.max(11, r * 2.2));
+        }
+        b._hit = Math.max(9, r * 1.9);
+        b._on = on;
+      });
+
+      requestAnimationFrame(frame);
+    }
+
+    /* ---------- interaction ---------- */
+    function pick(cx, cy) {
+      let best = null, bd = 1e9;
+      bodies.forEach(function (b) {
+        if (!b._on) { return; }
+        const d = Math.hypot(b.S.x - cx, b.S.y - cy);
+        if (d < b._hit + 8 && d < bd) { bd = d; best = b; }
+      });
+      return best;
+    }
+    function localPt(ev) { const r = canvas.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
+    stage.addEventListener('pointerdown', function (ev) {
+      drag = true; moved = 0; lx = ev.clientX; ly = ev.clientY; stage.setPointerCapture(ev.pointerId);
+    });
+    stage.addEventListener('pointermove', function (ev) {
+      const p = localPt(ev);
+      if (drag) {
+        const dx = ev.clientX - lx, dy = ev.clientY - ly;
+        moved += Math.abs(dx) + Math.abs(dy);
+        rotY += dx * 0.005;
+        rotX = Math.max(-1.5, Math.min(0.1, rotX + dy * 0.004));
+        lx = ev.clientX; ly = ev.clientY;
+      } else {
+        const h = pick(p.x, p.y); const id = h ? h.id : null;
+        if (id !== hovered) { hovered = id; stage.style.cursor = id ? 'pointer' : 'grab'; }
+      }
+    });
+    stage.addEventListener('pointerup', function (ev) {
+      drag = false;
+      if (moved < 6) { const h = pick(localPt(ev).x, localPt(ev).y); select(h ? h.id : null); }
+    });
+    stage.addEventListener('pointerleave', function () { drag = false; hovered = null; });
+
+    /* ---------- reader ---------- */
+    const reader = document.getElementById('reader');
+    function el(t, c, x) { const e = document.createElement(t); if (c) { e.className = c; } if (x != null) { e.textContent = x; } return e; }
+    function gauge(label, value, text, colour) {
+      const g = el('div', 'gauge');
+      const l = el('div', 'glabel');
+      l.appendChild(el('span', null, label));
+      l.appendChild(el('span', null, text));
+      g.appendChild(l);
+      const bar = el('div', 'gbar');
+      const fill = el('i');
+      fill.style.background = 'linear-gradient(90deg,' + colour + ',rgba(139,233,253,0.3))';
+      fill.style.transform = 'scaleX(' + Math.max(0.04, value) + ')';
+      bar.appendChild(fill); g.appendChild(bar);
+      return g;
+    }
+
+    function select(id) {
+      selected = id;
+      reader.textContent = '';
+      if (!id) {
+        reader.appendChild(el('p', 'eyebrow', 'Observatory'));
+        reader.appendChild(el('h2', null, 'Nothing selected'));
+        reader.appendChild(el('p', 'defn', 'One star, one plane, strictly nested orbits — a hierarchy of two-body problems, which is the configuration that actually persists. Drag to swing the camera; click any body to read it.'));
+        reader.appendChild(el('p', 'defn', 'Two separate axes: how heavy a body is says how much depends on it, and how sharply it renders says how well the evidence resolves it. Evidence arriving changes the picture, never the orbit.'));
+        const n = el('p', 'defn', 'No black holes: this system holds no contradiction. One would appear only where a constraint intersection comes back empty — the condition your own invariant names.');
+        n.style.color = 'rgba(144,247,190,0.85)';
+        reader.appendChild(n);
+        return;
+      }
+      const b = B[id], k = KIND[b.kind];
+      const line = el('div', 'bodyline');
+      const dot = el('span', 'bdot'); dot.style.background = k.c;
+      const nm = el('span', 'bkind', k.label); nm.style.color = k.c;
+      line.appendChild(dot); line.appendChild(nm);
+      reader.appendChild(line);
+      reader.appendChild(el('h2', null, b.label));
+      reader.appendChild(el('p', 'uri', 'bs:' + b.id + ' · ' + b.gtype));
+      reader.appendChild(el('p', 'defn', k.defn));
+
+      const maxLoad = 4;
+      reader.appendChild(gauge('gravitational mass · structural load',
+        Math.min(1, b.load / maxLoad),
+        b.load + (b.load === 1 ? ' dependent' : ' dependents'), k.c));
+      reader.appendChild(gauge('optical resolution · confidence', b.sharp,
+        b.status ? SHARP[b.status].label : 'inherited', '#8be9fd'));
+
+      if (b.resonance) {
+        const r = el('p', 'defn');
+        r.style.color = 'rgba(255,184,108,0.9)';
+        r.textContent = 'Locked in ' + b.resonance + ' orbital resonance with ' + B[b.resonantWith].label +
+          ', the claim that motivates it. Resonance holds a system together rather than tearing it apart.';
+        reader.appendChild(r);
+      }
+      if (b.gtype === 'Hypothesis' && !b.resonance) {
+        const r = el('p', 'defn');
+        r.style.color = 'rgba(152,169,191,0.95)';
+        r.textContent = b.motivatedByPrimary
+          ? 'Motivated directly by the primary rather than by an intervening claim, so it orbits the star itself. Nothing to resonate against — the star keeps no period.'
+          : 'No motivating claim in the graph, so no resonance partner. It orbits the star directly — an ordinary orbit, not an unstable one.';
+        reader.appendChild(r);
+      }
+
+      const groups = {};
+      adj[id].forEach(function (l) {
+        const key = (l.dir === 'out' ? '' : '← ') + RELS[l.rel].verb;
+        if (!groups[key]) { groups[key] = []; }
+        groups[key].push(l);
+      });
+      Object.keys(groups).forEach(function (key) {
+        const g = el('div', 'relgroup');
+        g.appendChild(el('span', 'rellabel', key));
+        groups[key].forEach(function (l) {
+          const m = B[l.id];
+          const btn = el('button', 'rel'); btn.type = 'button';
+          const d = el('span', 'd'); d.style.background = KIND[m.kind].c;
+          btn.appendChild(d); btn.appendChild(document.createTextNode(m.label));
+          btn.addEventListener('click', function () { select(l.id); });
+          g.appendChild(btn);
+        });
+        reader.appendChild(g);
+      });
+      if (!adj[id].length) {
+        reader.appendChild(el('p', 'defn', 'No relations in this export — belt material, awaiting a hypothesis to accrete onto.'));
+      }
+    }
+
+    /* ---------- hud + legend ---------- */
+    const ORDER = ['star', 'inner', 'planet', 'moon', 'ring', 'comet', 'asteroid', 'distant'];
+    const hud = document.getElementById('hud');
+    function chip(label, kind) {
+      const b = el('button', 'pill', label); b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('data-kind', kind || '');
+      if (kind) { b.style.color = KIND[kind].c; }
+      b.addEventListener('click', function () {
+        filter = (filter === kind) ? null : kind;
+        Array.prototype.forEach.call(hud.children, function (c) {
+          const kk = c.getAttribute('data-kind');
+          const active = (kk || null) === filter;
+          c.setAttribute('aria-pressed', String(active));
+          c.style.background = active ? (kk ? KIND[kk].c : '#8be9fd') : 'rgba(6,10,20,0.72)';
+        });
+      });
+      return b;
+    }
+    hud.appendChild(chip('whole system', null));
+    ORDER.forEach(function (k) { hud.appendChild(chip(KIND[k].label.toLowerCase(), k)); });
+
+    const legend = document.getElementById('legend');
+    ORDER.forEach(function (k) {
+      const row = el('div');
+      const g = el('span');
+      g.style.cssText = 'width:13px;height:13px;flex:none;border-radius:50%;' +
+        (k === 'ring' ? 'background:transparent;border:2px solid ' + KIND[k].c : 'background:' + KIND[k].c);
+      row.appendChild(g);
+      const n = bodies.filter(function (b) { return b.kind === k; }).length;
+      row.appendChild(document.createTextNode(KIND[k].label + ' · ' + n));
+      legend.appendChild(row);
+    });
+
+    const counts = document.getElementById('counts');
+    const c1 = el('span'); c1.innerHTML = '<b>1</b> star';
+    const c2 = el('span'); c2.innerHTML = '<b>' + bodies.filter(function (b) { return b.kind === 'planet' || b.kind === 'inner'; }).length + '</b> planets';
+    const c3 = el('span'); c3.innerHTML = '<b>0</b> contradictions';
+    counts.appendChild(c1); counts.appendChild(c2); counts.appendChild(c3);
+
+    window.addEventListener('resize', resize);
+    resize(); select(null); requestAnimationFrame(frame);
+  }
+
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

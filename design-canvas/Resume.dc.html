@@ -1,0 +1,259 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --surface-0: #070b14;
+      --surface-1: rgba(15,23,42,0.78);
+      --line: rgba(166,214,255,0.18);
+      --text: #edf5ff;
+      --muted: #98a9bf;
+      --accent: #8be9fd;
+      --accent-2: #b6a5ff;
+      --positive: #90f7be;
+      --radius-panel: 22px;
+      --motion-fast: 160ms;
+      --shadow: 0 24px 80px rgba(0,0,0,0.34);
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; width: 1180px; height: 1360px; overflow: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--text);
+      background:
+        radial-gradient(circle at 14% 6%, rgba(71,108,255,0.2), transparent 34rem),
+        radial-gradient(circle at 92% 84%, rgba(0,229,255,0.1), transparent 34rem),
+        var(--surface-0);
+    }
+    a { color: var(--accent); } a:hover { color: var(--accent-2); }
+    button { font: inherit; color: inherit; }
+    .page { padding: 32px; display: grid; gap: 18px; align-content: start; }
+    .panel {
+      border: 1px solid var(--line); border-radius: var(--radius-panel);
+      background: linear-gradient(145deg, var(--surface-1), rgba(8,13,25,0.82)); box-shadow: var(--shadow);
+    }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-size: 10.5px; font-weight: 700; letter-spacing: 0.17em; text-transform: uppercase; }
+    h1 { margin: 0 0 10px; font-size: 46px; line-height: 0.95; letter-spacing: -0.05em; }
+    h2 { margin: 0 0 4px; font-size: 15px; letter-spacing: -0.015em; }
+    .lede { margin: 0; max-width: 60ch; color: var(--muted); font-size: 13.5px; line-height: 1.68; }
+    .ph { color: var(--accent-2); font-family: var(--mono); font-size: 11.5px; }
+
+    .hero { display: grid; grid-template-columns: minmax(0,1fr) 268px; gap: 26px; padding: 30px 32px; }
+    .contact { display: grid; gap: 6px; align-content: start; font-size: 12px; color: var(--muted); }
+    .statestrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+    .stat { padding: 10px 11px; border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; background: rgba(255,255,255,0.028); }
+    .stat .l { display: block; color: var(--muted); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 3px; }
+    .stat .v { font-size: 22px; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    .cols { display: grid; grid-template-columns: minmax(0,1.62fr) minmax(0,0.85fr); gap: 18px; align-items: start; }
+    .stack { display: grid; gap: 10px; }
+    .khead { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+    .khead .c { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+    .entry { border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; background: rgba(255,255,255,0.028); overflow: hidden; }
+    .ehead {
+      width: 100%; display: flex; gap: 14px; align-items: flex-start; justify-content: space-between;
+      padding: 14px 16px; background: none; border: 0; cursor: pointer; text-align: left;
+      transition: background-color var(--motion-fast) ease;
+    }
+    .ehead:hover { background: rgba(139,233,253,0.06); }
+    .ehead:focus-visible { outline: none; box-shadow: inset 0 0 0 2px rgba(139,233,253,0.5); }
+    .etitle { display: grid; gap: 3px; min-width: 0; }
+    .eorg { color: var(--accent); font-size: 11.5px; font-family: var(--mono); }
+    .ewhen { color: var(--muted); font-family: var(--mono); font-size: 10.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .chev { transition: transform var(--motion-fast) ease; color: var(--muted); flex: none; }
+    .entry[data-open="true"] .chev { transform: rotate(90deg); color: var(--accent); }
+    .entry[data-open="false"] .edetail { display: none; }
+    .edetail { padding: 0 16px 15px; display: grid; gap: 9px; animation: unfold 260ms cubic-bezier(0.22,1,0.36,1) both; }
+    @keyframes unfold { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    .edetail ul { margin: 0; padding-left: 15px; display: grid; gap: 5px; }
+    .edetail li { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+    .edetail li::marker { color: var(--accent); }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag { font-family: var(--mono); font-size: 9.5px; padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor; }
+    .t-cyan { color: #8be9fd; background: rgba(139,233,253,0.08); }
+    .t-violet { color: #b6a5ff; background: rgba(182,165,255,0.08); }
+    .t-mint { color: #90f7be; background: rgba(144,247,190,0.08); }
+    .t-pink { color: #ff79c6; background: rgba(255,121,198,0.08); }
+    .t-amber { color: #ffb86c; background: rgba(255,184,108,0.08); }
+
+    .side { padding: 18px; display: grid; gap: 16px; align-content: start; }
+    .skill { display: grid; gap: 5px; }
+    .skilltop { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+    .skilltop span:last-child { color: var(--muted); font-family: var(--mono); font-size: 9.5px; }
+    .bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.07); overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transform-origin: left; transform: scaleX(0); animation: fillbar 900ms cubic-bezier(0.22,1,0.36,1) forwards; }
+    @keyframes fillbar { to { transform: scaleX(1); } }
+    .invlist { display: grid; gap: 6px; }
+    .inv { display: flex; gap: 8px; align-items: flex-start; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+    .inv::before { content: ""; width: 5px; height: 5px; margin-top: 5px; border-radius: 50%; background: #ff79c6; flex: none; }
+    .note { color: var(--muted); font-size: 11px; line-height: 1.55; margin: 0; }
+  </style>
+</helmet>
+
+<div class="page">
+  <div class="panel hero">
+    <div>
+      <p class="eyebrow">Research &amp; systems engineering</p>
+      <h1>Kennedy Mosoti</h1>
+      <p class="lede">Builds falsifiable cognitive architecture and the Rust systems that host it. Current work is BlueSphere — a typed epistemic graph where every hypothesis names the mechanism that implements it, the invariant that bounds it, and the experiment that can kill it.</p>
+      <div class="statestrip">
+        <div class="stat"><span class="l">Hypotheses</span><span class="v">5</span></div>
+        <div class="stat"><span class="l">Mechanisms</span><span class="v">10</span></div>
+        <div class="stat"><span class="l">Invariants</span><span class="v">8</span></div>
+        <div class="stat"><span class="l">Experiments</span><span class="v">5</span></div>
+      </div>
+    </div>
+    <div class="contact">
+      <span class="ph">mosoti.dev</span>
+      <span class="ph">[email address]</span>
+      <span class="ph">[github handle]</span>
+      <span class="ph">[city, country]</span>
+      <p class="note" style="margin-top:8px">Bracketed fields are yours to fill — everything else is drawn from the BlueSphere graph and the universal-ui-kit repository.</p>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="khead"><h2 style="font-size:17px">Selected work</h2><span class="c">click to expand</span></div>
+      <div class="stack" id="entries">
+
+        <article class="entry" data-open="true">
+          <button class="ehead" type="button">
+            <span class="etitle">
+              <strong>BlueSphere — epistemic architecture for machine reasoning</strong>
+              <span class="eorg">independent research programme</span>
+            </span>
+            <span style="display:flex;gap:10px;align-items:center">
+              <span class="ewhen">[dates]</span>
+              <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <div class="edetail">
+            <ul>
+              <li>Framed reasoning as constraint contraction rather than serial search, motivated by the free energy principle and tested against a serial-search baseline.</li>
+              <li>Specified ten mechanisms — constraint-region engine, closure engine, forkable counterfactual sandbox, Meta-ASV typed handles, structural alignment, verifier boundary, CGA geometry module, entropy metric layer — each bound by an explicit invariant.</li>
+              <li>Committed the whole programme to a typed JSON-LD graph so that every claim carries its epistemic status and no hypothesis can exist without a named experiment that could refute it.</li>
+            </ul>
+            <div class="tags">
+              <span class="tag t-cyan">constraint contraction</span>
+              <span class="tag t-mint">closure</span>
+              <span class="tag t-violet">analogy transfer</span>
+              <span class="tag t-pink">falsification boundary</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="entry" data-open="false">
+          <button class="ehead" type="button">
+            <span class="etitle">
+              <strong>Universal UI Kit — Rust-first multi-surface scaffold</strong>
+              <span class="eorg">open source · MIT / Apache-2.0</span>
+            </span>
+            <span style="display:flex;gap:10px;align-items:center">
+              <span class="ewhen">2026</span>
+              <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <div class="edetail">
+            <ul>
+              <li>One authoritative Rust kernel driving five surfaces — web, PWA, WebView desktop, native egui devtools, and a Python command API — with no renderer permitted to annex the architecture.</li>
+              <li>Hardened the PyO3 boundary: a frozen pyclass over an explicit mutex, batched command dispatch that crosses once per batch, and an observable backend flag so a green test run can never certify the pure-Python fallback by accident.</li>
+              <li>Held the whole workspace under one gate — fmt, clippy at deny-warnings, kernel tests, wasm target checks, ruff, a type checker, and contract tests that must pass against both the native extension and the fallback.</li>
+            </ul>
+            <div class="tags">
+              <span class="tag t-cyan">rust</span>
+              <span class="tag t-violet">pyo3</span>
+              <span class="tag t-cyan">wasm</span>
+              <span class="tag t-mint">wgpu</span>
+              <span class="tag t-amber">dioxus</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="entry" data-open="false">
+          <button class="ehead" type="button">
+            <span class="etitle">
+              <strong>[Role title]</strong>
+              <span class="eorg">[organisation]</span>
+            </span>
+            <span style="display:flex;gap:10px;align-items:center">
+              <span class="ewhen">[dates]</span>
+              <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <div class="edetail">
+            <ul>
+              <li>[What you owned, and the constraint that made it hard.]</li>
+              <li>[The measurable outcome — throughput, latency, cost, or reliability.]</li>
+            </ul>
+            <div class="tags"><span class="tag t-cyan">[stack]</span></div>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="khead" style="margin-top:20px"><h2 style="font-size:17px">Open questions</h2><span class="c">stated, not hidden</span></div>
+      <div class="panel" style="padding:16px 18px">
+        <ul style="margin:0;padding-left:15px;display:grid;gap:6px">
+          <li style="color:var(--muted);font-size:12.5px;line-height:1.55">Whether entropy-like measures can track genuine cognitive progress remains <span style="color:#ffb86c;font-family:var(--mono);font-size:11px">unresolved</span> — the metric layer is specified but its Goodhart audit is the deciding experiment.</li>
+          <li style="color:var(--muted);font-size:12.5px;line-height:1.55">Human amplification of recursive abstraction is held as <span style="color:#ffb86c;font-family:var(--mono);font-size:11px">plausible</span> rather than supported; it motivates two hypotheses that have not yet run.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel side">
+      <div>
+        <p class="eyebrow" style="margin-bottom:9px">Instrumentation</p>
+        <div style="display:grid;gap:9px">
+          <div class="skill"><span class="skilltop"><span>Rust systems</span><span>[level]</span></span><span class="bar"><i style="width:88%;animation-delay:60ms"></i></span></div>
+          <div class="skill"><span class="skilltop"><span>Python orchestration</span><span>[level]</span></span><span class="bar"><i style="width:84%;animation-delay:140ms"></i></span></div>
+          <div class="skill"><span class="skilltop"><span>Probabilistic modelling</span><span>[level]</span></span><span class="bar"><i style="width:76%;animation-delay:220ms"></i></span></div>
+          <div class="skill"><span class="skilltop"><span>Knowledge representation</span><span>[level]</span></span><span class="bar"><i style="width:80%;animation-delay:300ms"></i></span></div>
+          <div class="skill"><span class="skilltop"><span>GPU / graphics</span><span>[level]</span></span><span class="bar"><i style="width:52%;animation-delay:380ms"></i></span></div>
+        </div>
+        <p class="note" style="margin-top:9px">Bars are proportional, not scored. Set each to what you can defend under questioning.</p>
+      </div>
+
+      <div>
+        <p class="eyebrow" style="margin-bottom:9px">Invariants I design to</p>
+        <div class="invlist">
+          <span class="inv">Probability owns uncertainty.</span>
+          <span class="inv">Typed relations own semantic roles.</span>
+          <span class="inv">Empty intersection means contradiction, not certainty.</span>
+          <span class="inv">Counterfactual execution has no external side effects.</span>
+          <span class="inv">Abstractions retain provenance and an expansion path.</span>
+          <span class="inv">Transferred analogies require target-domain verification.</span>
+          <span class="inv">Progress signals are tested for proxy gaming.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() { this.boot(); }
+  boot() {
+    const heads = document.querySelectorAll('.ehead');
+    if (!heads.length) { requestAnimationFrame(() => this.boot()); return; }
+    Array.prototype.forEach.call(heads, function (h) {
+      h.addEventListener('click', function () {
+        const e = h.parentNode;
+        e.setAttribute('data-open', e.getAttribute('data-open') === 'true' ? 'false' : 'true');
+      });
+    });
+  }
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

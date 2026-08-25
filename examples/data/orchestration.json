@@ -1,0 +1,235 @@
+{
+  "sample": true,
+  "sample_label": "SAMPLE RUN",
+  "note": "Sample data. Not a real run. Replace this file with a live orchestration feed of the same shape and the plane re-plots with no code change.",
+  "schema": "node-plane/1",
+  "run": {
+    "title": "Who may call what.",
+    "eyebrow": "Node-Plane · orchestration",
+    "summary": "Four decks, each a trust boundary. Intent descends; results climb the same threads. Nothing skips a layer — the picture answers authority, not chronology.",
+    "elapsed_seconds": 42.6,
+    "boundary_note": "ring = permission boundary"
+  },
+  "decks": [
+    { "id": "integrations", "z": 0.0, "color_token": "positive", "name": "INTEGRATIONS", "sub": "tools and connectors" },
+    { "id": "fleet", "z": 108.0, "color_token": "accent", "name": "AGENT FLEET", "sub": "isolated contexts" },
+    { "id": "orchestrator", "z": 216.0, "color_token": "accent-2", "name": "ORCHESTRATOR", "sub": "plan and dispatch" },
+    { "id": "session", "z": 324.0, "color_token": "experiment", "name": "SESSION", "sub": "user intent" }
+  ],
+  "nodes": [
+    {
+      "id": "intent", "label": "user intent", "kind": "session", "deck": "session",
+      "x": 0.0, "y": 0.0, "radius": 6.0, "status": "running", "pole": true,
+      "defn": "The request as typed. Everything below exists to serve it, and every result climbs back here.",
+      "elapsed": "—", "tokens": "—"
+    },
+    {
+      "id": "orch", "label": "orchestrator", "kind": "orchestrator", "deck": "orchestrator",
+      "x": 0.0, "y": 0.0, "radius": 5.5, "status": "running",
+      "defn": "Decomposes intent into phases, dispatches agents, and holds the only view of the whole run.",
+      "elapsed": "42.6s", "tokens": "18.2k"
+    },
+    {
+      "id": "ctx", "label": "context store", "kind": "orchestrator", "deck": "orchestrator",
+      "x": -155.0, "y": 95.0, "radius": 3.6, "status": "running",
+      "defn": "Shared state across phases. The one thing agents read that they did not produce themselves.",
+      "elapsed": "—", "tokens": "—"
+    },
+
+    {
+      "id": "scoper", "label": "scoper", "kind": "agent", "deck": "fleet",
+      "x": -215.0, "y": -60.0, "radius": 4.0, "status": "done",
+      "defn": "Decomposed the question into five search angles before any fan-out began.",
+      "task": "decompose intent", "elapsed": "4.2s", "tokens": "2.1k",
+      "trajectory": [
+        { "state": "queued", "t_seconds": 0.0 },
+        { "state": "dispatched", "t_seconds": 0.4 },
+        { "state": "context", "t_seconds": 0.5 },
+        { "state": "tool_request", "t_seconds": 0.7 },
+        { "state": "permission", "t_seconds": 0.8 },
+        { "state": "executing", "t_seconds": 0.9 },
+        { "state": "synthesizing", "t_seconds": 3.8 },
+        { "state": "returned", "t_seconds": 4.6 }
+      ]
+    },
+    {
+      "id": "searchA", "label": "search-web", "kind": "agent", "deck": "fleet",
+      "x": -95.0, "y": -205.0, "radius": 4.0, "status": "done",
+      "defn": "Swept external sources for one angle. Returned candidate claims, not conclusions.",
+      "task": "angle 1 · web", "elapsed": "11.8s", "tokens": "9.4k",
+      "trajectory": [
+        { "state": "queued", "t_seconds": 4.8 },
+        { "state": "dispatched", "t_seconds": 4.9 },
+        { "state": "context", "t_seconds": 5.0 },
+        { "state": "tool_request", "t_seconds": 5.4 },
+        { "state": "permission", "t_seconds": 5.5 },
+        { "state": "executing", "t_seconds": 5.6 },
+        { "state": "synthesizing", "t_seconds": 15.2 },
+        { "state": "returned", "t_seconds": 16.6 }
+      ]
+    },
+    {
+      "id": "searchB", "label": "search-repo", "kind": "agent", "deck": "fleet",
+      "x": 85.0, "y": -215.0, "radius": 4.0, "status": "done",
+      "defn": "Same sweep against the local corpus, so external and internal evidence arrive comparable.",
+      "task": "angle 2 · repo", "elapsed": "9.1s", "tokens": "7.7k",
+      "trajectory": [
+        { "state": "queued", "t_seconds": 4.8 },
+        { "state": "dispatched", "t_seconds": 4.9 },
+        { "state": "context", "t_seconds": 5.1 },
+        { "state": "tool_request", "t_seconds": 5.5 },
+        { "state": "permission", "t_seconds": 5.6 },
+        { "state": "executing", "t_seconds": 5.8 },
+        { "state": "synthesizing", "t_seconds": 16.9 },
+        { "state": "returned", "t_seconds": 18.2 }
+      ]
+    },
+    {
+      "id": "searchC", "label": "search-mcp", "kind": "agent", "deck": "fleet",
+      "x": 225.0, "y": -105.0, "radius": 4.0, "status": "blocked",
+      "defn": "Blocked at the permission boundary: the connector it needs has not been granted for this run.",
+      "task": "angle 3 · connector", "elapsed": "0.3s", "tokens": "0.2k",
+      "trajectory": [
+        { "state": "queued", "t_seconds": 4.8 },
+        { "state": "dispatched", "t_seconds": 4.9 },
+        { "state": "context", "t_seconds": 5.0 },
+        { "state": "tool_request", "t_seconds": 5.05 },
+        { "state": "permission", "t_seconds": 5.08 },
+        { "state": "blocked", "t_seconds": 5.1 }
+      ]
+    },
+    {
+      "id": "fetchA", "label": "fetch-1", "kind": "agent", "deck": "fleet",
+      "x": -235.0, "y": 120.0, "radius": 4.0, "status": "done",
+      "defn": "Pulled and extracted falsifiable claims from the deduplicated source set. Took the retry loop once after the connector dropped mid-execution.",
+      "task": "extract claims", "elapsed": "14.5s", "tokens": "12.9k",
+      "trajectory": [
+        { "state": "queued", "t_seconds": 18.4 },
+        { "state": "dispatched", "t_seconds": 18.5 },
+        { "state": "context", "t_seconds": 18.7 },
+        { "state": "tool_request", "t_seconds": 19.1 },
+        { "state": "permission", "t_seconds": 19.2 },
+        { "state": "executing", "t_seconds": 19.4 },
+        { "state": "errored", "t_seconds": 26.1 },
+        { "state": "retrying", "t_seconds": 26.4 },
+        { "state": "executing", "t_seconds": 26.9 },
+        { "state": "synthesizing", "t_seconds": 31.5 },
+        { "state": "returned", "t_seconds": 32.9 }
+      ]
+    },
+    {
+      "id": "fetchB", "label": "fetch-2", "kind": "agent", "deck": "fleet",
+      "x": -90.0, "y": 215.0, "radius": 4.0, "status": "running",
+      "defn": "Still pulling the tail of the source list. The synthesis phase is waiting on it.",
+      "task": "extract claims", "elapsed": "8.2s+", "tokens": "6.1k",
+      "trajectory": [
+        { "state": "queued", "t_seconds": 18.4 },
+        { "state": "dispatched", "t_seconds": 18.6 },
+        { "state": "context", "t_seconds": 18.9 },
+        { "state": "tool_request", "t_seconds": 19.3 },
+        { "state": "permission", "t_seconds": 19.4 },
+        { "state": "executing", "t_seconds": 19.6 }
+      ]
+    },
+    {
+      "id": "verifyA", "label": "verify-1", "kind": "agent", "deck": "fleet",
+      "x": 110.0, "y": 200.0, "radius": 4.0, "status": "running",
+      "defn": "Adversarial pass — prompted to refute, not confirm. A claim survives only a majority of refutation attempts.",
+      "task": "refute batch 1", "elapsed": "6.7s+", "tokens": "5.3k",
+      "trajectory": [
+        { "state": "queued", "t_seconds": 33.1 },
+        { "state": "dispatched", "t_seconds": 33.2 },
+        { "state": "context", "t_seconds": 33.4 },
+        { "state": "tool_request", "t_seconds": 33.9 },
+        { "state": "permission", "t_seconds": 34.0 },
+        { "state": "executing", "t_seconds": 34.2 }
+      ]
+    },
+    {
+      "id": "verifyB", "label": "verify-2", "kind": "agent", "deck": "fleet",
+      "x": 240.0, "y": 95.0, "radius": 4.0, "status": "queued",
+      "defn": "Queued behind the claim set. It cannot start until fetch-2 lands.",
+      "task": "awaiting claims", "elapsed": "—", "tokens": "—",
+      "trajectory": [
+        { "state": "queued", "t_seconds": 39.8 }
+      ]
+    },
+    {
+      "id": "synth", "label": "synthesizer", "kind": "agent", "deck": "fleet",
+      "x": 0.0, "y": 0.0, "radius": 4.6, "status": "queued",
+      "defn": "Final stage. Merges the verified set and ranks by confidence — the only agent that sees everything.",
+      "task": "awaiting verified set", "elapsed": "—", "tokens": "—",
+      "trajectory": [
+        { "state": "queued", "t_seconds": 42.6 }
+      ]
+    },
+
+    {
+      "id": "shell", "label": "shell", "kind": "integration", "deck": "integrations",
+      "x": -250.0, "y": -100.0, "radius": 3.4, "status": "done", "ring": true,
+      "defn": "Local command execution. Behind a permission boundary — an agent may request it, the session grants it.",
+      "elapsed": "—", "tokens": "—"
+    },
+    {
+      "id": "web", "label": "web search", "kind": "integration", "deck": "integrations",
+      "x": -40.0, "y": -245.0, "radius": 3.4, "status": "done", "ring": true,
+      "defn": "Outbound retrieval. The only integration that reaches outside the machine.",
+      "elapsed": "—", "tokens": "—"
+    },
+    {
+      "id": "fs", "label": "filesystem", "kind": "integration", "deck": "integrations",
+      "x": -215.0, "y": 175.0, "radius": 3.4, "status": "running", "ring": true,
+      "defn": "Read and write on the working tree. Scoped to the project directory.",
+      "elapsed": "—", "tokens": "—"
+    },
+    {
+      "id": "mcp", "label": "MCP connector", "kind": "integration", "deck": "integrations",
+      "x": 245.0, "y": -150.0, "radius": 3.4, "status": "blocked", "ring": true, "ring_blocked": true,
+      "defn": "Not granted for this run — which is why search-mcp is blocked one deck above. The boundary held.",
+      "elapsed": "—", "tokens": "—"
+    },
+    {
+      "id": "artifact", "label": "artifact publish", "kind": "integration", "deck": "integrations",
+      "x": 170.0, "y": 210.0, "radius": 3.4, "status": "queued", "ring": true,
+      "defn": "Outbound publish. Reserved for the synthesizer — no search or verify agent may reach it.",
+      "elapsed": "—", "tokens": "—"
+    }
+  ],
+  "threads": [
+    { "from": "intent", "to": "orch", "color_token": "experiment" },
+    { "from": "orch", "to": "ctx", "color_token": "accent-2" },
+    { "from": "orch", "to": "scoper", "color_token": "accent-2" },
+    { "from": "orch", "to": "searchA", "color_token": "accent-2" },
+    { "from": "orch", "to": "searchB", "color_token": "accent-2" },
+    { "from": "orch", "to": "searchC", "color_token": "accent-2" },
+    { "from": "orch", "to": "fetchA", "color_token": "accent-2" },
+    { "from": "orch", "to": "fetchB", "color_token": "accent-2" },
+    { "from": "orch", "to": "verifyA", "color_token": "accent-2" },
+    { "from": "orch", "to": "verifyB", "color_token": "accent-2" },
+    { "from": "orch", "to": "synth", "color_token": "accent-2" },
+    { "from": "scoper", "to": "shell", "color_token": "accent" },
+    { "from": "searchA", "to": "web", "color_token": "accent" },
+    { "from": "searchB", "to": "shell", "color_token": "accent" },
+    { "from": "searchC", "to": "mcp", "color_token": "accent" },
+    { "from": "fetchA", "to": "web", "color_token": "accent" },
+    { "from": "fetchB", "to": "fs", "color_token": "accent" },
+    { "from": "verifyA", "to": "fs", "color_token": "accent" },
+    { "from": "verifyB", "to": "fs", "color_token": "accent" },
+    { "from": "synth", "to": "artifact", "color_token": "accent" }
+  ],
+  "stream": [
+    { "t": "t+00.0s", "tone": "neutral", "text": "intent received — decomposed into 5 angles" },
+    { "t": "t+00.4s", "tone": "neutral", "text": "dispatch: scoper" },
+    { "t": "t+04.6s", "tone": "ok", "text": "scoper returned 5 angles" },
+    { "t": "t+04.8s", "tone": "neutral", "text": "fan-out: search-web, search-repo, search-mcp" },
+    { "t": "t+05.1s", "tone": "warn", "text": "search-mcp blocked — connector not granted" },
+    { "t": "t+16.6s", "tone": "ok", "text": "search-web returned 14 sources" },
+    { "t": "t+18.2s", "tone": "ok", "text": "search-repo returned 8 sources" },
+    { "t": "t+18.4s", "tone": "neutral", "text": "dedup → 19 unique sources; dispatch fetch-1, fetch-2" },
+    { "t": "t+26.1s", "tone": "warn", "text": "fetch-1 errored mid-execution — retrying" },
+    { "t": "t+32.9s", "tone": "ok", "text": "fetch-1 extracted 47 claims" },
+    { "t": "t+33.1s", "tone": "neutral", "text": "dispatch verify-1 (adversarial, refute-first)" },
+    { "t": "t+39.8s", "tone": "neutral", "text": "verify-2 queued behind fetch-2" },
+    { "t": "t+42.6s", "tone": "neutral", "text": "synthesizer waiting on verified set" }
+  ]
+}

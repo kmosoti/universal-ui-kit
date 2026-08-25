@@ -1,0 +1,57 @@
+[build-system]
+requires = ["maturin==1.14.1"]
+build-backend = "maturin"
+
+[project]
+name = "universal-ui-kit"
+version = "0.1.0"
+description = "Rust-first universal UI kernel with Dioxus, egui, wgpu, WASM, and Python bindings"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+license = "MIT OR Apache-2.0"
+authors = [{ name = "Kennedy Mosoti" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Rust",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "maturin==1.14.1",
+    "pytest==9.1.1",
+    "ruff==0.16.4",
+    "ty==0.0.74",
+]
+
+[tool.maturin]
+bindings = "pyo3"
+manifest-path = "bindings/python/Cargo.toml"
+module-name = "universal_ui._native"
+python-source = "python"
+
+[tool.pytest.ini_options]
+addopts = "-q"
+cache_dir = ".build/cache/pytest"
+testpaths = ["tests/python"]
+
+[tool.ruff]
+cache-dir = ".build/cache/ruff"
+line-length = 100
+src = ["python", "tests/python", "examples/python"]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "RUF", "SIM", "UP"]
+
+[tool.ruff.format]
+indent-style = "space"
+quote-style = "double"
+
+[tool.uv]
+cache-dir = ".build/cache/uv"

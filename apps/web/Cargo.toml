@@ -1,0 +1,15 @@
+[package]
+name = "universal-ui-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+console_error_panic_hook.workspace = true
+dioxus = { workspace = true, features = ["document", "minimal", "web"] }
+ui-dioxus.workspace = true
+ui-theme.workspace = true
+wasm-bindgen.workspace = true
+web-sys.workspace = true

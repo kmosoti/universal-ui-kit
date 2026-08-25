@@ -1,0 +1,182 @@
+/* Node-Plane composite — layout only.
+
+   Same rules as the observatory stylesheet: every colour is a token from
+   `crates/theme/assets/tokens.json`, reached through the custom properties
+   `base.css` declares; translucency is `color-mix` over a token; every
+   duration is `var(--motion-*)`. No colour or duration is written down here. */
+
+/* Invariant 12: the stage owns its height, the side panels do not.
+
+   The stage height is derived from the viewport once, here, and both columns
+   are pinned to it. Opening the deck roster or the trajectory reader swaps
+   the middle panel's contents; the panel scrolls and the canvas box does not
+   move. Before this, the wrap row was sized by the taller column, so a long
+   roster stretched the canvas and every frame drew into a box that had
+   changed under it. */
+.np-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: var(--space-4);
+  --np-stage-h: clamp(480px, 72vh, 760px); min-height: 0; align-items: start; }
+
+.np-stage { position: relative; border: 1px solid var(--line); border-radius: var(--radius-panel);
+  overflow: hidden; touch-action: none; cursor: grab; background: var(--surface-0);
+  height: var(--np-stage-h); }
+.np-stage:active { cursor: grabbing; }
+.np-canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+.np-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.np-hud { position: absolute; left: 15px; top: 14px; display: flex; gap: 6px; flex-wrap: wrap;
+  max-width: calc(100% - 30px); }
+.np-pill { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; padding: 4px 9px;
+  border-radius: var(--radius-chip); cursor: pointer; border: 1px solid var(--line);
+  background: var(--surface-1); color: var(--muted);
+  transition: color var(--motion-fast) ease, background-color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
+.np-pill:hover { border-color: currentColor; color: var(--text); }
+/* `background: currentColor` would resolve against the *pressed* text colour
+   (surface-0 on surface-0 — invisible), so the pressed fill names its token
+   per status instead. */
+.np-pill[aria-pressed="true"] { background: var(--text); color: var(--surface-0); font-weight: 600; border-color: transparent; }
+.np-pill.np-st-running[aria-pressed="true"] { background: var(--accent); }
+.np-pill.np-st-done[aria-pressed="true"] { background: var(--positive); }
+.np-pill.np-st-queued[aria-pressed="true"] { background: var(--muted); }
+.np-pill.np-st-blocked[aria-pressed="true"] { background: var(--claim); }
+.np-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Status registers. The same tokens the canvas resolves for these statuses:
+   running → accent, done → positive, queued → muted, blocked → claim. */
+.np-st-running { color: var(--accent); }
+.np-st-done { color: var(--positive); }
+.np-st-queued { color: var(--muted); }
+.np-st-blocked { color: var(--claim); }
+
+.np-sample { position: absolute; right: 14px; top: 14px; font-family: var(--mono); font-size: 9.5px;
+  letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 9px; border-radius: var(--radius-chip);
+  color: var(--claim); border: 1px solid color-mix(in srgb, var(--claim) 45%, transparent);
+  background: color-mix(in srgb, var(--claim) 12%, transparent); pointer-events: none; }
+
+.np-camhint, .np-stage-tag { position: absolute; bottom: 12px; font-family: var(--mono);
+  color: color-mix(in srgb, var(--text) 40%, transparent); pointer-events: none; }
+.np-camhint { left: 15px; font-size: 9.5px; }
+.np-stage-tag { right: 14px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* The side column is the same height as the stage and never taller. Both
+   list panels take an equal share of what is left and scroll inside it. */
+.np-side { display: grid; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2);
+  height: var(--np-stage-h); min-height: 0; }
+.np-panel { border: 1px solid var(--line); border-radius: var(--radius-panel);
+  background: linear-gradient(145deg, var(--surface-1), var(--surface-2));
+  box-shadow: var(--shadow); padding: var(--space-3); }
+.np-scroll { overflow: auto; min-height: 0; }
+
+.np-eyebrow { margin: 0 0 8px; color: var(--accent); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase; }
+.np-title { margin: 0 0 6px; font-size: 25px; line-height: 1.05; letter-spacing: -0.035em; }
+.np-sub { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.np-counts { display: grid; grid-template-columns: repeat(4, auto); gap: 2px 14px; margin: 0;
+  font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.np-counts dt { grid-row: 1; letter-spacing: 0.08em; text-transform: uppercase; }
+.np-counts dd { grid-row: 2; margin: 0; color: var(--text); font-size: 14px; }
+
+.np-rellabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 6px; display: block; color: var(--muted); }
+.np-log { list-style: none; margin: 0; padding: 0; }
+.np-log-row { display: flex; gap: 8px; padding: 3px 0; font-size: 11.5px; line-height: 1.45;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
+.np-log-t { font-family: var(--mono); font-size: 10px; color: color-mix(in srgb, var(--text) 45%, transparent);
+  flex: none; padding-top: 1px; }
+.np-log-neutral { color: var(--muted); }
+.np-log-ok { color: var(--positive); }
+.np-log-warn { color: var(--claim); }
+.np-defn { margin: 10px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+
+.np-roster { list-style: none; margin: 0; padding: 0; }
+.np-agent { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 8px; align-items: center;
+  width: 100%; text-align: left; padding: 6px 8px; margin-bottom: 3px; border-radius: var(--radius-control);
+  cursor: pointer; border: 1px solid transparent; font: inherit; color: inherit;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
+.np-agent:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); border-color: var(--accent); }
+.np-agent:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.np-agent-name { font-size: 12px; font-weight: 600; }
+.np-agent-task { grid-column: 1 / -1; color: var(--muted); font-size: 10.5px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.np-chip { font-family: var(--mono); font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: var(--radius-chip); border: 1px solid currentColor; justify-self: end; }
+.np-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: currentColor; }
+
+.np-back { font: inherit; font-size: 11px; color: var(--accent); background: none; border: none;
+  cursor: pointer; padding: 0; margin-bottom: 8px; }
+.np-back:hover { text-decoration: underline; }
+.np-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.np-reader-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+.np-reader-title { margin: 0 0 4px; font-size: 16.5px; letter-spacing: -0.02em; line-height: 1.25; }
+.np-idline { font-family: var(--mono); font-size: 10.5px; color: var(--accent-2); margin: 0 0 10px; }
+.np-kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 12px;
+  font-size: 11.5px; }
+.np-kv dt { color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em;
+  text-transform: uppercase; padding-top: 1px; }
+.np-kv dd { margin: 0; }
+.np-rel-list { list-style: none; margin: 0 0 10px; padding: 0; }
+.np-rel { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; padding: 6px 8px;
+  margin-bottom: 3px; border-radius: var(--radius-control); cursor: pointer; border: 1px solid transparent;
+  background: color-mix(in srgb, var(--text) 3%, transparent); font: inherit; color: inherit; font-size: 12px;
+  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
+.np-rel:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); border-color: var(--accent); }
+.np-rel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Trajectory overlay. Fixed so the scrim covers the page, not just the stage. */
+.np-traj { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--space-4); }
+.np-traj-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--surface-0) 72%, transparent); }
+.np-traj-card { position: relative; z-index: 1; width: min(680px, 100%); max-height: 90vh; overflow: auto;
+  border: 1px solid var(--line); border-radius: var(--radius-panel);
+  background: linear-gradient(145deg, var(--surface-1), var(--surface-2));
+  box-shadow: var(--shadow); padding: var(--space-4); }
+.np-traj-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.np-traj-name { margin: 0; font-size: 18px; letter-spacing: -0.02em; flex: 1; }
+.np-traj-close { font: inherit; font-family: var(--mono); font-size: 10.5px; cursor: pointer;
+  color: var(--muted); background: var(--surface-1); border: 1px solid var(--line);
+  border-radius: var(--radius-chip); padding: 4px 10px;
+  transition: color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
+.np-traj-close:hover { color: var(--text); border-color: currentColor; }
+.np-traj-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.np-traj-sub { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+.np-sm { margin-bottom: 12px; }
+.np-sm svg { display: block; width: 100%; height: auto; }
+.np-sm-edge { stroke-width: 1.4; }
+.np-sm-walked { stroke: var(--accent); }
+.np-sm-unwalked { stroke: color-mix(in srgb, var(--text) 22%, transparent); stroke-dasharray: 4 4; }
+.np-sm-node rect { fill: var(--surface-1); stroke: var(--line); stroke-width: 1; }
+.np-sm-visited rect { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 10%, var(--surface-1)); }
+.np-sm-current rect { stroke: var(--accent); stroke-width: 2;
+  fill: color-mix(in srgb, var(--accent) 22%, var(--surface-1)); }
+.np-sm-unvisited { opacity: 0.6; }
+.np-sm-label { fill: var(--text); font-size: 7.5px; font-family: var(--mono); }
+.np-sm-stamp { fill: color-mix(in srgb, var(--text) 55%, transparent); font-size: 6.5px; font-family: var(--mono); }
+.np-sm-current .np-sm-label { font-weight: 700; }
+
+.np-strip-label { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+.np-strip { display: flex; list-style: none; margin: 0 0 12px; padding: 0; height: 26px;
+  border-radius: var(--radius-chip); overflow: hidden; border: 1px solid var(--line); }
+.np-band { display: flex; align-items: center; gap: 4px; padding: 0 6px; min-width: 0; overflow: hidden;
+  font-family: var(--mono); font-size: 9px; white-space: nowrap;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-1));
+  border-right: 1px solid color-mix(in srgb, var(--surface-0) 60%, transparent); }
+.np-band:last-child { border-right: none; }
+.np-band-pending { background: repeating-linear-gradient(135deg,
+    color-mix(in srgb, var(--muted) 18%, transparent) 0 6px, transparent 6px 12px); color: var(--muted); }
+.np-band-name { overflow: hidden; text-overflow: ellipsis; }
+.np-band-time { color: color-mix(in srgb, var(--text) 55%, transparent); }
+
+.np-traj-meta { display: grid; grid-template-columns: repeat(5, auto); gap: 2px 16px; margin: 0;
+  font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.np-traj-meta dt { grid-row: 1; letter-spacing: 0.08em; text-transform: uppercase; }
+.np-traj-meta dd { grid-row: 2; margin: 0; color: var(--text); font-size: 12px; }
+.np-adverse { color: var(--claim); }
+
+@media (max-width: 900px) {
+  /* One column, so the side panels sit under the stage and size to content.
+     The stage keeps a height of its own. */
+  .np-wrap { grid-template-columns: minmax(0, 1fr); --np-stage-h: clamp(380px, 60vh, 620px); }
+  .np-side { height: auto; grid-template-rows: auto auto auto; }
+  .np-scroll { max-height: 46vh; }
+}

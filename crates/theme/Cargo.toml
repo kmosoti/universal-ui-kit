@@ -1,0 +1,16 @@
+[package]
+name = "ui-theme"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# The token document is read with the workspace's one JSON reader. `serde` and
+# `serde_json` were here until run refine-v040 measured what a second parser
+# costs the gallery: 57.4 KiB brotli, for a document of twelve colours and
+# seventeen motions.
+ui-protocol.workspace = true

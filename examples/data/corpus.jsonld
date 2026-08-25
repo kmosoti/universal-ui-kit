@@ -1,0 +1,250 @@
+{
+  "@context": {
+    "bs": "https://mosoti.dev/bluesphere#",
+    "id": "@id",
+    "type": "@type",
+    "label": "http://www.w3.org/2000/01/rdf-schema#label",
+    "status": "bs:epistemicStatus",
+    "supports": {
+      "@id": "bs:supports",
+      "@type": "@id"
+    },
+    "motivates": {
+      "@id": "bs:motivates",
+      "@type": "@id"
+    },
+    "implements": {
+      "@id": "bs:implements",
+      "@type": "@id"
+    },
+    "constrains": {
+      "@id": "bs:constrains",
+      "@type": "@id"
+    },
+    "tests": {
+      "@id": "bs:tests",
+      "@type": "@id"
+    },
+    "verifiedBy": {
+      "@id": "bs:verifiedBy",
+      "@type": "@id"
+    },
+    "cites": {
+      "@id": "bs:cites",
+      "@type": "@id"
+    }
+  },
+  "@graph": [
+    {
+      "id": "bs:FEP",
+      "type": "bs:Theory",
+      "label": "Free Energy Principle",
+      "status": "evidence_supported",
+      "cites": "bs:Friston2010",
+      "motivates": "bs:H001"
+    },
+    {
+      "id": "bs:NonhumanPrecursors",
+      "type": "bs:Claim",
+      "label": "Nonhuman replay, planning, abstraction precursors",
+      "status": "evidence_supported",
+      "motivates": "bs:H004"
+    },
+    {
+      "id": "bs:HumanAmplification",
+      "type": "bs:Claim",
+      "label": "Human amplification of depth, hierarchy, recombination, control, and culture",
+      "status": "plausible",
+      "motivates": [
+        "bs:H003",
+        "bs:H004"
+      ]
+    },
+    {
+      "id": "bs:PartialRelationalAnalogy",
+      "type": "bs:Claim",
+      "label": "Analogy preserves partial relational structure",
+      "status": "evidence_supported",
+      "motivates": "bs:H003"
+    },
+    {
+      "id": "bs:H001",
+      "type": "bs:Hypothesis",
+      "label": "Constraint contraction as a reasoning primitive",
+      "status": "hypothesis",
+      "implements": "bs:ConstraintRegionEngine",
+      "tests": "bs:EXP001"
+    },
+    {
+      "id": "bs:H002",
+      "type": "bs:Hypothesis",
+      "label": "Closure from sufficient structured constraints",
+      "status": "hypothesis",
+      "implements": "bs:ClosureEngine",
+      "tests": "bs:EXP002"
+    },
+    {
+      "id": "bs:H003",
+      "type": "bs:Hypothesis",
+      "label": "Recursive structured abstraction improves cross-domain transfer",
+      "status": "hypothesis",
+      "implements": [
+        "bs:MetaASV",
+        "bs:StructuralAlignmentEngine"
+      ],
+      "tests": "bs:EXP003"
+    },
+    {
+      "id": "bs:H004",
+      "type": "bs:Hypothesis",
+      "label": "Explicit simulate/revise/commit separation improves reliability",
+      "status": "hypothesis",
+      "implements": "bs:ForkableSandbox",
+      "tests": "bs:EXP004"
+    },
+    {
+      "id": "bs:H005",
+      "type": "bs:Hypothesis",
+      "label": "Entropy-like measures can track useful cognitive progress",
+      "status": "unresolved",
+      "implements": "bs:EntropyMetricLayer",
+      "tests": "bs:EXP005"
+    },
+    {
+      "id": "bs:WorldModel",
+      "type": "bs:Mechanism",
+      "label": "Probabilistic world model",
+      "constrains": "bs:ProbabilityOwnsUncertainty"
+    },
+    {
+      "id": "bs:ConstraintRegionEngine",
+      "type": "bs:Mechanism",
+      "label": "Constraint-region representation and contraction",
+      "constrains": "bs:EmptyIntersectionContradiction"
+    },
+    {
+      "id": "bs:ClosureEngine",
+      "type": "bs:Mechanism",
+      "label": "Constraint-driven closure engine",
+      "constrains": "bs:VerifierBoundary"
+    },
+    {
+      "id": "bs:ForkableSandbox",
+      "type": "bs:Mechanism",
+      "label": "Forkable counterfactual sandbox",
+      "constrains": "bs:NoSideEffectsBeforeCommit"
+    },
+    {
+      "id": "bs:MetaASV",
+      "type": "bs:Mechanism",
+      "label": "Meta-ASV typed subgraph/program handle",
+      "constrains": [
+        "bs:TypedRelationsOwnSemantics",
+        "bs:ProvenanceExpansionPath"
+      ]
+    },
+    {
+      "id": "bs:LanguageCodec",
+      "type": "bs:Mechanism",
+      "label": "Compositional ASV language codec"
+    },
+    {
+      "id": "bs:StructuralAlignmentEngine",
+      "type": "bs:Mechanism",
+      "label": "Partial structural alignment engine",
+      "constrains": "bs:TargetDomainVerification"
+    },
+    {
+      "id": "bs:VerifierBoundary",
+      "type": "bs:Mechanism",
+      "label": "Verifier / falsification boundary"
+    },
+    {
+      "id": "bs:CGAModule",
+      "type": "bs:Mechanism",
+      "label": "Conformal Geometric Algebra module for genuine spatial geometry",
+      "constrains": "bs:CGAOnlyForGeometry"
+    },
+    {
+      "id": "bs:EntropyMetricLayer",
+      "type": "bs:Mechanism",
+      "label": "Entropy / uncertainty progress metric layer",
+      "constrains": "bs:GoodhartAudit"
+    },
+    {
+      "id": "bs:ProbabilityOwnsUncertainty",
+      "type": "bs:Invariant",
+      "label": "Probability owns uncertainty"
+    },
+    {
+      "id": "bs:TypedRelationsOwnSemantics",
+      "type": "bs:Invariant",
+      "label": "Typed relations own semantic roles"
+    },
+    {
+      "id": "bs:EmptyIntersectionContradiction",
+      "type": "bs:Invariant",
+      "label": "Empty intersection means contradiction, not certainty"
+    },
+    {
+      "id": "bs:NoSideEffectsBeforeCommit",
+      "type": "bs:Invariant",
+      "label": "Counterfactual execution has no external side effects"
+    },
+    {
+      "id": "bs:ProvenanceExpansionPath",
+      "type": "bs:Invariant",
+      "label": "Abstractions retain provenance and an expansion path"
+    },
+    {
+      "id": "bs:TargetDomainVerification",
+      "type": "bs:Invariant",
+      "label": "Transferred analogies require target-domain verification"
+    },
+    {
+      "id": "bs:CGAOnlyForGeometry",
+      "type": "bs:Invariant",
+      "label": "CGA is used only for genuinely geometric structure"
+    },
+    {
+      "id": "bs:GoodhartAudit",
+      "type": "bs:Invariant",
+      "label": "Progress signals are tested for proxy gaming and premature collapse"
+    },
+    {
+      "id": "bs:EXP001",
+      "type": "bs:Experiment",
+      "label": "Constraint contraction vs serial search",
+      "tests": "bs:H001"
+    },
+    {
+      "id": "bs:EXP002",
+      "type": "bs:Experiment",
+      "label": "Closure under structured missingness",
+      "tests": "bs:H002"
+    },
+    {
+      "id": "bs:EXP003",
+      "type": "bs:Experiment",
+      "label": "Recursive abstraction transfer",
+      "tests": "bs:H003"
+    },
+    {
+      "id": "bs:EXP004",
+      "type": "bs:Experiment",
+      "label": "Sandbox side-effect reliability",
+      "tests": "bs:H004"
+    },
+    {
+      "id": "bs:EXP005",
+      "type": "bs:Experiment",
+      "label": "Entropy progress signal audit",
+      "tests": "bs:H005"
+    },
+    {
+      "id": "bs:Friston2010",
+      "type": "bs:Source",
+      "label": "Friston 2010 \u2014 Free Energy Principle"
+    }
+  ]
+}

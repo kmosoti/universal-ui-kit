@@ -1,0 +1,28 @@
+[application]
+asset_dir = "public"
+
+[web.app]
+title = "Universal UI Kit"
+
+[web.watcher]
+reload_html = true
+watch_path = [
+  "src",
+  "public",
+  "../../crates/ui-dioxus/src",
+  "../../crates/theme/assets",
+]
+index_on_404 = true
+
+[web.resource]
+script = ["./register-pwa.js"]
+
+[web]
+pre_compress = true
+
+[web.wasm_opt]
+level = "z"
+debug = false
+
+[web.resource.dev]
+script = []

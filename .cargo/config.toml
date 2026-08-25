@@ -1,0 +1,9 @@
+[alias]
+check-core = "check -p ui-protocol -p ui-kernel -p ui-theme -p ui-gpu-surface"
+test-core = "test -p ui-protocol -p ui-kernel -p ui-theme -p ui-gpu-surface"
+
+[build]
+target-dir = ".build/cargo"
+
+[env]
+RUST_BACKTRACE = "1"

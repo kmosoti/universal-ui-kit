@@ -1,0 +1,82 @@
+name: ci-and-pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-pages-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TARGET_DIR: .build/cargo
+  PYTHONPYCACHEPREFIX: .build/cache/python
+  RUFF_CACHE_DIR: .build/cache/ruff
+  UV_CACHE_DIR: .build/cache/uv
+  UV_PROJECT_ENVIRONMENT: .build/venv
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: extractions/setup-just@v4
+        with:
+          just-version: "1.57.0"
+      - uses: dtolnay/rust-toolchain@1.98.0
+        with:
+          components: clippy,rustfmt
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2.9.2
+        with:
+          workspaces: ". -> .build/cargo"
+      - uses: astral-sh/setup-uv@v10.0.0
+        with:
+          version: "0.12.5"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - id: pages
+        uses: actions/configure-pages@v6.0.0
+      - run: just ci-quality "${{ steps.pages.outputs.base_path }}"
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: .build/pages
+
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: extractions/setup-just@v4
+        with:
+          just-version: "1.57.0"
+      - uses: dtolnay/rust-toolchain@1.98.0
+      - uses: Swatinem/rust-cache@v2.9.2
+        with:
+          workspaces: ". -> .build/cargo"
+      - uses: astral-sh/setup-uv@v10.0.0
+        with:
+          version: "0.12.5"
+          enable-cache: false
+      - run: just ci-native
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [quality, native]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.0

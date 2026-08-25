@@ -1,0 +1,31 @@
+[application]
+asset_dir = "public"
+
+[web.app]
+title = "Universal UI Kit — Gallery"
+
+[web.watcher]
+reload_html = true
+watch_path = [
+  "src",
+  "public",
+  "../../crates/ui-dioxus/src",
+  "../../crates/theme/assets",
+]
+index_on_404 = true
+
+# The hash router keeps the document at the project-site root, so this path is
+# relative to that root and works both at / and below a GitHub Pages base path.
+[web.resource]
+script = ["./register-pwa.js"]
+
+# dx 0.7.10 requires [web.resource.dev] to exist even when it is empty.
+[web.resource.dev]
+script = []
+
+[web]
+pre_compress = true
+
+[web.wasm_opt]
+level = "z"
+debug = false

@@ -1,0 +1,422 @@
+{
+  "masthead": {
+    "eyebrow": "Project portfolio",
+    "heading": "Fourteen cards. Each one names what of the kit draws it.",
+    "lede": "Four cards are parts of this kit. Ten are mechanisms from the BlueSphere graph that the observatory plots. Every card lists the colour tokens, motion tokens and scene parts it spends, each name a link into the inventory that defines it, and every card carries a live specimen instead of a picture of one.",
+    "source_note": "Source: this repository. The four kit cards name files in the tree; the ten mechanism cards come from the BlueSphere JSON-LD export bundled here. A binding shown as “nothing in this export” is absent from the data, not withheld."
+  },
+  "kinds": [
+    {
+      "id": "scene",
+      "label": "scene composite"
+    },
+    {
+      "id": "document",
+      "label": "document template"
+    },
+    {
+      "id": "mechanism",
+      "label": "research mechanism"
+    }
+  ],
+  "vocabulary": {
+    "tokens": ["surface-2", "accent", "accent-2", "positive", "claim", "invariant", "experiment", "muted", "line"],
+    "motion": ["relief-float", "fog-drift", "node-pulse", "edge-flow", "view-in", "quantity-fill"],
+    "parts": ["plate", "line", "curve", "disc", "glow", "fogged", "band", "deck-plate", "thread", "status-pill", "trajectory-edge"],
+    "composites": ["/observatory", "/node-plane", "/resume", "/portfolio"]
+  },
+  "projects": [
+    {
+      "id": "Observatory",
+      "name": "Knowledge observatory",
+      "kind": "scene",
+      "summary": "Plots a JSON-LD knowledge graph as a relief. Altitude is confidence, position is structure, and a body below the fog line is drawn fogged rather than hidden.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": "Position is structure; altitude is confidence"
+        },
+        {
+          "label": "constrained by",
+          "value": "One camera. iso.rs owns projection, depth sort and the redraw gate"
+        },
+        {
+          "label": "tested by",
+          "value": "a_different_corpus_replots_with_no_code_change"
+        }
+      ],
+      "exercises": {
+        "tokens": ["surface-2", "accent", "invariant"],
+        "motion": ["relief-float", "fog-drift"],
+        "parts": ["plate", "fogged", "glow", "band"],
+        "composites": ["/observatory"]
+      },
+      "demo": "part",
+      "placeholder": false
+    },
+    {
+      "id": "NodePlane",
+      "name": "Node-plane orchestration",
+      "kind": "scene",
+      "summary": "Draws decks, threads and agent walks on one isometric plane. A walk that is not a legal path through the trajectory state machine stops the load instead of drawing.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": "A run is a walk through a declared state machine"
+        },
+        {
+          "label": "constrained by",
+          "value": "An illegal transition refuses the fixture, it does not draw"
+        },
+        {
+          "label": "tested by",
+          "value": "the trajectory suite in ui_protocol"
+        }
+      ],
+      "exercises": {
+        "tokens": ["accent-2", "experiment", "line"],
+        "motion": ["node-pulse", "edge-flow"],
+        "parts": ["deck-plate", "thread", "status-pill", "trajectory-edge"],
+        "composites": ["/node-plane"]
+      },
+      "demo": "part",
+      "placeholder": false
+    },
+    {
+      "id": "ResumeTemplate",
+      "name": "Resume template",
+      "kind": "document",
+      "summary": "A resume as a DOM document. One entry opens at a time, quantities render as bars that fill on reveal, and an unfilled field stays bracketed.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": "The fixture is the instance"
+        },
+        {
+          "label": "constrained by",
+          "value": "Placeholder text stays bracketed and carries a flag"
+        },
+        {
+          "label": "tested by",
+          "value": "the resume loader suite in ui_protocol"
+        }
+      ],
+      "exercises": {
+        "tokens": ["accent", "muted"],
+        "motion": ["view-in", "quantity-fill"],
+        "parts": [],
+        "composites": ["/resume"]
+      },
+      "demo": "motion",
+      "placeholder": false
+    },
+    {
+      "id": "PortfolioTemplate",
+      "name": "Portfolio template",
+      "kind": "document",
+      "summary": "This page. Fourteen cards from one JSON fixture, each card naming the tokens, motion and parts the kit spends on it and drawing a live specimen of one of them.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": "A card cites the kit by name, and the name is checked"
+        },
+        {
+          "label": "constrained by",
+          "value": "Unknown vocabulary is a load error, never a silent drop"
+        },
+        {
+          "label": "tested by",
+          "value": "the tests at the foot of this route"
+        }
+      ],
+      "exercises": {
+        "tokens": ["positive", "claim"],
+        "motion": ["view-in"],
+        "parts": ["curve", "disc"],
+        "composites": ["/portfolio"]
+      },
+      "demo": "part",
+      "placeholder": false
+    },
+    {
+      "id": "ConstraintRegionEngine",
+      "name": "Constraint-region engine",
+      "kind": "mechanism",
+      "summary": "Represents a problem as a region of admissible states and contracts it as constraints arrive, instead of enumerating candidates one at a time.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": "H001: constraint contraction as a reasoning primitive"
+        },
+        {
+          "label": "constrained by",
+          "value": "Empty intersection means contradiction, not certainty"
+        },
+        {
+          "label": "tested by",
+          "value": "EXP001: contraction vs serial search"
+        }
+      ],
+      "exercises": {
+        "tokens": ["positive", "invariant", "experiment"],
+        "motion": [],
+        "parts": ["disc", "line", "curve"],
+        "composites": ["/observatory"]
+      },
+      "demo": "part",
+      "placeholder": false
+    },
+    {
+      "id": "ClosureEngine",
+      "name": "Closure engine",
+      "kind": "mechanism",
+      "summary": "Decides when accumulated structured constraints are sufficient to close a question, rather than waiting for complete information.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": "H002: closure from sufficient structured constraints"
+        },
+        {
+          "label": "constrained by",
+          "value": "Verifier / falsification boundary"
+        },
+        {
+          "label": "tested by",
+          "value": "EXP002: closure under structured missingness"
+        }
+      ],
+      "exercises": {
+        "tokens": ["positive", "invariant", "experiment"],
+        "motion": [],
+        "parts": ["glow", "disc", "curve"],
+        "composites": ["/observatory"]
+      },
+      "demo": "token",
+      "placeholder": false
+    },
+    {
+      "id": "MetaASV",
+      "name": "Meta-ASV typed handle",
+      "kind": "mechanism",
+      "summary": "A typed handle over a subgraph or program, so an abstraction can be manipulated as one object without losing what it stands for.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": "H003: recursive structured abstraction improves transfer"
+        },
+        {
+          "label": "constrained by",
+          "value": "Typed relations own semantic roles · Abstractions retain provenance and an expansion path"
+        },
+        {
+          "label": "tested by",
+          "value": "EXP003: recursive abstraction transfer"
+        }
+      ],
+      "exercises": {
+        "tokens": ["positive", "invariant", "experiment"],
+        "motion": [],
+        "parts": ["curve", "disc"],
+        "composites": ["/observatory"]
+      },
+      "demo": "part",
+      "placeholder": false
+    },
+    {
+      "id": "StructuralAlignmentEngine",
+      "name": "Structural alignment engine",
+      "kind": "mechanism",
+      "summary": "Aligns partial relational structure across domains, on the premise that analogy preserves structure rather than surface features.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": "H003: recursive structured abstraction improves transfer"
+        },
+        {
+          "label": "constrained by",
+          "value": "Transferred analogies require target-domain verification"
+        },
+        {
+          "label": "tested by",
+          "value": "EXP003: recursive abstraction transfer"
+        }
+      ],
+      "exercises": {
+        "tokens": ["positive", "invariant", "experiment"],
+        "motion": [],
+        "parts": ["curve", "disc"],
+        "composites": ["/observatory"]
+      },
+      "demo": "token",
+      "placeholder": false
+    },
+    {
+      "id": "ForkableSandbox",
+      "name": "Forkable counterfactual sandbox",
+      "kind": "mechanism",
+      "summary": "Separates simulate, revise and commit so a line of reasoning can be explored and abandoned without touching the world.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": "H004: explicit simulate/revise/commit separation"
+        },
+        {
+          "label": "constrained by",
+          "value": "Counterfactual execution has no external side effects"
+        },
+        {
+          "label": "tested by",
+          "value": "EXP004: sandbox side-effect reliability"
+        }
+      ],
+      "exercises": {
+        "tokens": ["positive", "invariant", "experiment"],
+        "motion": [],
+        "parts": ["glow", "disc"],
+        "composites": ["/observatory"]
+      },
+      "demo": "part",
+      "placeholder": false
+    },
+    {
+      "id": "EntropyMetricLayer",
+      "name": "Entropy metric layer",
+      "kind": "mechanism",
+      "summary": "Tracks uncertainty reduction as a progress signal: the one mechanism whose own hypothesis is still marked unresolved.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": "H005: entropy-like measures track cognitive progress"
+        },
+        {
+          "label": "constrained by",
+          "value": "Progress signals are tested for proxy gaming and premature collapse"
+        },
+        {
+          "label": "tested by",
+          "value": "EXP005: entropy progress signal audit"
+        }
+      ],
+      "exercises": {
+        "tokens": ["positive", "invariant", "experiment"],
+        "motion": [],
+        "parts": ["disc", "line"],
+        "composites": ["/observatory"]
+      },
+      "demo": "token",
+      "placeholder": false
+    },
+    {
+      "id": "WorldModel",
+      "name": "Probabilistic world model",
+      "kind": "mechanism",
+      "summary": "The generative substrate the rest of the programme reasons over. Bound by an invariant but not yet tied to a named hypothesis.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": null
+        },
+        {
+          "label": "constrained by",
+          "value": "Probability owns uncertainty"
+        },
+        {
+          "label": "tested by",
+          "value": null
+        }
+      ],
+      "exercises": {
+        "tokens": ["positive", "invariant"],
+        "motion": [],
+        "parts": ["disc", "line"],
+        "composites": ["/observatory"]
+      },
+      "demo": "token",
+      "placeholder": false
+    },
+    {
+      "id": "VerifierBoundary",
+      "name": "Verifier / falsification boundary",
+      "kind": "mechanism",
+      "summary": "The line past which a claim must be checked rather than assumed. Constrained by the closure engine rather than constraining on its own.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": null
+        },
+        {
+          "label": "constrained by",
+          "value": null
+        },
+        {
+          "label": "tested by",
+          "value": null
+        }
+      ],
+      "exercises": {
+        "tokens": ["positive"],
+        "motion": [],
+        "parts": ["disc", "glow", "line"],
+        "composites": ["/observatory"]
+      },
+      "demo": "part",
+      "placeholder": false
+    },
+    {
+      "id": "CGAModule",
+      "name": "Conformal geometric algebra module",
+      "kind": "mechanism",
+      "summary": "Genuine spatial geometry where the problem is genuinely spatial: deliberately fenced so it does not become a general-purpose hammer.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": null
+        },
+        {
+          "label": "constrained by",
+          "value": "CGA is used only for genuinely geometric structure"
+        },
+        {
+          "label": "tested by",
+          "value": null
+        }
+      ],
+      "exercises": {
+        "tokens": ["positive", "invariant"],
+        "motion": [],
+        "parts": ["disc", "curve"],
+        "composites": ["/observatory"]
+      },
+      "demo": "token",
+      "placeholder": false
+    },
+    {
+      "id": "LanguageCodec",
+      "name": "Compositional ASV language codec",
+      "kind": "mechanism",
+      "summary": "Encodes and decodes composed abstractions to language. Carries no relations at all in the current export: the one genuinely loose end.",
+      "bounds": [
+        {
+          "label": "implements",
+          "value": null
+        },
+        {
+          "label": "constrained by",
+          "value": null
+        },
+        {
+          "label": "tested by",
+          "value": null
+        }
+      ],
+      "exercises": {
+        "tokens": ["positive"],
+        "motion": [],
+        "parts": ["disc", "glow"],
+        "composites": ["/observatory"]
+      },
+      "demo": "part",
+      "placeholder": false
+    }
+  ]
+}

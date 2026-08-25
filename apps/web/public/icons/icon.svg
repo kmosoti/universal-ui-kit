@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Universal UI Kit">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="20%" r="90%">
+      <stop offset="0" stop-color="#243c68"/>
+      <stop offset="1" stop-color="#070b14"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#8be9fd"/>
+      <stop offset="1" stop-color="#b6a5ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <path d="M133 315 226 164l151 84-93 112-151-45Z" fill="none" stroke="url(#line)" stroke-width="18" stroke-linejoin="round"/>
+  <circle cx="133" cy="315" r="25" fill="#8be9fd"/>
+  <circle cx="226" cy="164" r="25" fill="#b6a5ff"/>
+  <circle cx="377" cy="248" r="25" fill="#8be9fd"/>
+  <circle cx="284" cy="360" r="25" fill="#b6a5ff"/>
+</svg>
